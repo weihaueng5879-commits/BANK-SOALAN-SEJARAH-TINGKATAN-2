@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Latihan Sejarah Tingkatan 2</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0e0b;
+    --surface: #1a1915;
+    --card: #211f1a;
+    --border: #2e2b24;
+    --gold: #c9a84c;
+    --gold-light: #e8c96a;
+    --gold-dim: #7a6530;
+    --text: #e8e3d8;
+    --text-muted: #8a8070;
+    --correct: #4caf7d;
+    --wrong: #cf6679;
+    --correct-bg: #0d2418;
+    --wrong-bg: #2a0e14;
+    --radius: 12px;
+    --shadow: 0 4px 32px rgba(0,0,0,0.5);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  /* ── HEADER ── */
+  header {
+    width: 100%;
+    max-width: 760px;
+    padding: 32px 24px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    color: var(--gold);
+    letter-spacing: 0.04em;
+  }
+  .logo span { color: var(--text-muted); font-size: 0.85rem; font-family: 'DM Sans', sans-serif; display: block; font-weight: 400; }
+  .stats-bar { display: flex; gap: 20px; }
+  .stat { text-align: right; }
+  .stat-num { font-family: 'Playfair Display', serif; font-size: 1.4rem; color: var(--gold); line-height: 1; }
+  .stat-lbl { font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.08em; }
+
+  /* ── MAIN ── */
+  main {
+    width: 100%;
+    max-width: 760px;
+    padding: 28px 24px 48px;
+    flex: 1;
+  }
+
+  /* ── HOME SCREEN ── */
+  #screen-home { display: block; }
+  .hero {
+    text-align: center;
+    padding: 40px 0 36px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 36px;
+  }
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 5vw, 3rem);
+    line-height: 1.15;
+    color: var(--text);
+  }
+  .hero h1 em { color: var(--gold); font-style: normal; }
+  .hero p { margin-top: 12px; color: var(--text-muted); font-size: 0.95rem; }
+  .badge {
+    display: inline-block;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 4px 14px;
+    font-size: 0.75rem;
+    color: var(--gold);
+    margin-bottom: 18px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .bab-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 14px;
+  }
+  .bab-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    cursor: pointer;
+    transition: border-color 0.18s, transform 0.18s, box-shadow 0.18s;
+    position: relative;
+    overflow: hidden;
+  }
+  .bab-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--gold-dim), var(--gold));
+    opacity: 0;
+    transition: opacity 0.18s;
+  }
+  .bab-card:hover { border-color: var(--gold-dim); transform: translateY(-2px); box-shadow: var(--shadow); }
+  .bab-card:hover::before { opacity: 1; }
+  .bab-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    color: var(--gold-dim);
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+  .bab-name { font-size: 0.82rem; color: var(--text-muted); line-height: 1.4; }
+  .bab-count { margin-top: 14px; font-size: 0.75rem; color: var(--gold); font-weight: 600; }
+  .bab-progress {
+    margin-top: 8px;
+    height: 3px;
+    background: var(--border);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .bab-progress-fill { height: 100%; background: var(--gold); border-radius: 99px; transition: width 0.4s; }
+
+  .play-all-btn {
+    width: 100%;
+    margin-bottom: 24px;
+    padding: 16px;
+    background: linear-gradient(135deg, var(--gold-dim), var(--gold));
+    border: none;
+    border-radius: var(--radius);
+    color: #0f0e0b;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 600;
+    font-size: 1rem;
+    cursor: pointer;
+    letter-spacing: 0.04em;
+    transition: opacity 0.18s, transform 0.18s;
+  }
+  .play-all-btn:hover { opacity: 0.92; transform: translateY(-1px); }
+
+  /* ── QUIZ SCREEN ── */
+  #screen-quiz { display: none; }
+  .quiz-header { margin-bottom: 28px; }
+  .quiz-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .quiz-bab { font-size: 0.8rem; color: var(--gold); text-transform: uppercase; letter-spacing: 0.08em; font-weight: 600; }
+  .quiz-counter { font-size: 0.85rem; color: var(--text-muted); }
+  .progress-track {
+    height: 4px;
+    background: var(--border);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold-dim), var(--gold));
+    border-radius: 99px;
+    transition: width 0.35s ease;
+  }
+
+  .question-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px;
+    margin-bottom: 20px;
+    min-height: 120px;
+  }
+  .question-num {
+    font-size: 0.75rem;
+    color: var(--gold-dim);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 10px;
+  }
+  .question-text {
+    font-size: 1.05rem;
+    line-height: 1.65;
+    color: var(--text);
+  }
+
+  .options-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 24px; }
+  .opt-btn {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 14px 18px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    cursor: pointer;
+    text-align: left;
+    transition: border-color 0.15s, background 0.15s;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    width: 100%;
+  }
+  .opt-btn:hover:not(:disabled) { border-color: var(--gold-dim); background: #28251e; }
+  .opt-label {
+    flex-shrink: 0;
+    width: 26px;
+    height: 26px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-top: 1px;
+    transition: background 0.15s, color 0.15s, border-color 0.15s;
+  }
+  .opt-btn.correct { background: var(--correct-bg); border-color: var(--correct); }
+  .opt-btn.correct .opt-label { background: var(--correct); color: #fff; border-color: var(--correct); }
+  .opt-btn.wrong { background: var(--wrong-bg); border-color: var(--wrong); }
+  .opt-btn.wrong .opt-label { background: var(--wrong); color: #fff; border-color: var(--wrong); }
+  .opt-btn:disabled { cursor: default; }
+
+  .feedback {
+    padding: 12px 18px;
+    border-radius: var(--radius);
+    font-size: 0.9rem;
+    font-weight: 500;
+    margin-bottom: 18px;
+    display: none;
+    align-items: center;
+    gap: 10px;
+  }
+  .feedback.show { display: flex; }
+  .feedback.correct { background: var(--correct-bg); border: 1px solid var(--correct); color: var(--correct); }
+  .feedback.wrong { background: var(--wrong-bg); border: 1px solid var(--wrong); color: var(--wrong); }
+  .feedback-icon { font-size: 1.2rem; }
+
+  .quiz-actions { display: flex; gap: 12px; }
+  .btn-next {
+    flex: 1;
+    padding: 14px;
+    background: var(--gold);
+    border: none;
+    border-radius: var(--radius);
+    color: #0f0e0b;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 600;
+    font-size: 1rem;
+    cursor: pointer;
+    display: none;
+    transition: opacity 0.15s;
+  }
+  .btn-next:hover { opacity: 0.88; }
+  .btn-next.show { display: block; }
+  .btn-quit {
+    padding: 14px 20px;
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text-muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: border-color 0.15s, color 0.15s;
+  }
+  .btn-quit:hover { border-color: var(--text-muted); color: var(--text); }
+
+  /* ── RESULT SCREEN ── */
+  #screen-result { display: none; text-align: center; }
+  .result-ring {
+    width: 140px;
+    height: 140px;
+    margin: 40px auto 28px;
+    position: relative;
+  }
+  .result-ring svg { transform: rotate(-90deg); }
+  .ring-track { fill: none; stroke: var(--border); stroke-width: 8; }
+  .ring-fill { fill: none; stroke: var(--gold); stroke-width: 8; stroke-linecap: round; transition: stroke-dashoffset 1s cubic-bezier(.4,0,.2,1); }
+  .ring-text {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .ring-pct { font-family: 'Playfair Display', serif; font-size: 2rem; color: var(--gold); line-height: 1; }
+  .ring-lbl { font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.08em; }
+  .result-title { font-family: 'Playfair Display', serif; font-size: 1.6rem; margin-bottom: 8px; }
+  .result-sub { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 32px; }
+  .result-breakdown {
+    display: flex;
+    justify-content: center;
+    gap: 32px;
+    margin-bottom: 36px;
+    padding: 24px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+  .rb-item { }
+  .rb-num { font-family: 'Playfair Display', serif; font-size: 2rem; line-height: 1; }
+  .rb-num.green { color: var(--correct); }
+  .rb-num.red { color: var(--wrong); }
+  .rb-lbl { font-size: 0.75rem; color: var(--text-muted); margin-top: 4px; }
+  .result-actions { display: flex; gap: 12px; justify-content: center; }
+  .btn-retry {
+    padding: 14px 28px;
+    background: var(--gold);
+    border: none;
+    border-radius: var(--radius);
+    color: #0f0e0b;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 600;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: opacity 0.15s;
+  }
+  .btn-retry:hover { opacity: 0.88; }
+  .btn-home {
+    padding: 14px 28px;
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: border-color 0.15s;
+  }
+  .btn-home:hover { border-color: var(--text-muted); }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(14px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .animate-in { animation: fadeUp 0.28s ease forwards; }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 500px) {
+    .bab-grid { grid-template-columns: 1fr 1fr; }
+    .result-breakdown { gap: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    Sejarah<span>Tingkatan 2 · UASA</span>
+  </div>
+  <div class="stats-bar" id="global-stats" style="display:none">
+    <div class="stat"><div class="stat-num" id="gs-score">0</div><div class="stat-lbl">Markah</div></div>
+    <div class="stat"><div class="stat-num" id="gs-done">0</div><div class="stat-lbl">Dijawab</div></div>
+  </div>
+</header>
+
+<main>
+  <!-- HOME -->
+  <div id="screen-home">
+    <div class="hero">
+      <div class="badge">300 Soalan · 10 Bab</div>
+      <h1>Bank Soalan<br><em>Sejarah</em> Tingkatan 2</h1>
+      <p>Pilih bab untuk berlatih, atau uji semua soalan sekaligus.</p>
+    </div>
+    <button class="play-all-btn" onclick="startQuiz(null)">▶ Mula Semua Soalan (300)</button>
+    <div class="bab-grid" id="bab-grid"></div>
+  </div>
+
+  <!-- QUIZ -->
+  <div id="screen-quiz">
+    <div class="quiz-header">
+      <div class="quiz-meta">
+        <span class="quiz-bab" id="q-bab">Bab 1</span>
+        <span class="quiz-counter" id="q-counter">1 / 30</span>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="q-progress" style="width:0%"></div></div>
+    </div>
+    <div class="question-card animate-in" id="q-card">
+      <div class="question-num" id="q-num">Soalan 1</div>
+      <div class="question-text" id="q-text"></div>
+    </div>
+    <div class="options-list" id="q-options"></div>
+    <div class="feedback" id="q-feedback">
+      <span class="feedback-icon" id="fb-icon"></span>
+      <span id="fb-text"></span>
+    </div>
+    <div class="quiz-actions">
+      <button class="btn-quit" onclick="goHome()">← Keluar</button>
+      <button class="btn-next" id="btn-next" onclick="nextQuestion()">Soalan Seterusnya →</button>
+    </div>
+  </div>
+
+  <!-- RESULT -->
+  <div id="screen-result">
+    <div class="result-ring">
+      <svg viewBox="0 0 120 120" width="140" height="140">
+        <circle class="ring-track" cx="60" cy="60" r="52"/>
+        <circle class="ring-fill" id="ring-fill" cx="60" cy="60" r="52"
+          stroke-dasharray="326.73"
+          stroke-dashoffset="326.73"/>
+      </svg>
+      <div class="ring-text">
+        <div class="ring-pct" id="res-pct">0%</div>
+        <div class="ring-lbl">Skor</div>
+      </div>
+    </div>
+    <div class="result-title" id="res-title">Tahniah!</div>
+    <div class="result-sub" id="res-sub"></div>
+    <div class="result-breakdown">
+      <div class="rb-item"><div class="rb-num green" id="rb-correct">0</div><div class="rb-lbl">✓ Betul</div></div>
+      <div class="rb-item"><div class="rb-num red" id="rb-wrong">0</div><div class="rb-lbl">✗ Salah</div></div>
+      <div class="rb-item"><div class="rb-num" id="rb-total" style="color:var(--text-muted)">0</div><div class="rb-lbl">Jumlah</div></div>
+    </div>
+    <div class="result-actions">
+      <button class="btn-home" onclick="goHome()">← Pilih Bab</button>
+      <button class="btn-retry" onclick="retryQuiz()">↺ Cuba Semula</button>
+    </div>
+  </div>
+</main>
+
+<script>
+const ALL_QUESTIONS = [{"bab":"Bab 1","question":"Apakah maksud \"Alam Melayu\" dari aspek geografi mengikut pandangan Profesor Emeritus Tan Sri Dato' Pendeta (Dr.) Ismail Hussein?","options":["Merangkumi Madagaskar ke Kepulauan Pasifik","Meliputi selatan Vietnam, Kemboja, Segenting Kra, Malaysia, Indonesia, Brunei dan Filipina","Kawasan dari Tanah Melayu hingga ke Tenasserim","Kepulauan Melayu yang luas meliputi Australia dan New Zealand"],"answer":1},{"bab":"Bab 1","question":"Profesor Emeritus Nik Hassan Shuhaimi Nik Abdul Rahman menyatakan bahawa sempadan Alam Melayu merangkumi kawasan dari Madagaskar ke","options":["Australia","Papua New Guinea","Taiwan","Kepulauan Pasifik"],"answer":3},{"bab":"Bab 1","question":"Bahasa serumpun di Alam Melayu dikaitkan dengan keluarga bahasa apakah?","options":["Austronesia","Austroasia","Indo-Eropah","Polinesia"],"answer":0},{"bab":"Bab 1","question":"Mengapakah bahasa Melayu mudah diterima oleh masyarakat di Alam Melayu sebagai *lingua franca*?","options":["Kerana ia bahasa yang paling kuno","Mempunyai sistem tulisan yang paling rumit","Sifatnya yang ringkas dan mudah dipelajari","Digunakan dalam semua upacara keagamaan India"],"answer":2},{"bab":"Bab 1","question":"Dato’","options":["Kesenian","Bahasa","Sistem Republik","Persuratan"],"answer":2},{"bab":"Bab 1","question":"Bilakah Kerajaan Funan mula muncul di Alam Melayu?","options":["Abad Pertama","Abad Kedua","Abad Ketujuh","Abad Kesembilan"],"answer":0},{"bab":"Bab 1","question":"Kerajaan Champa diasaskan oleh Chu-Lien pada tahun 192 Masihi. Apakah pusat pentadbiran awal kerajaan ini?","options":["Vyadhapura","Hariharalaya","Indrapura","Pangkalan"],"answer":2},{"bab":"Bab 1","question":"Siapakah tokoh yang bertanggungjawab mengasaskan Kerajaan Angkor pada abad kesembilan?","options":["Fan Shih-man","Dapunta Hyang Sri Jayanasa","Raden Wijaya","Jayavarman II"],"answer":3},{"bab":"Bab 1","question":"Kerajaan Srivijaya yang berpusat di Palembang telah berjaya menguasai laluan antarabangsa utama, iaitu","options":["Selat Tebrau","Selat Melaka dan Selat Sunda","Selat Makassar","Laut China Selatan"],"answer":1},{"bab":"Bab 1","question":"Kerajaan Majapahit mencapai puncak kegemilangan hasil usaha Patih Gajah Mada. Apakah peranan utama tokoh tersebut?","options":["Meluaskan empayar Majapahit ke seluruh Kepulauan Melayu","Membina sistem baray untuk pertanian","Memperkenalkan agama Islam ke tanah Jawa","Mengasaskan pusat perdagangan di pelabuhan Tuban"],"answer":0},{"bab":"Bab 1","question":"Kerajaan manakah yang sezaman dengan Kerajaan Alam Melayu pada abad pertama Masihi?","options":["Kerajaan Abbasiyah","Empayar Mongol","Empayar Rom dan Empayar Han","Kesultanan Delhi"],"answer":2},{"bab":"Bab 1","question":"Hubungan diplomatik antara kerajaan Alam Melayu dengan China pada abad ketiga bertujuan untuk","options":["Memohon perlindungan daripada serangan Mongul","Memohon bantuan ketenteraan untuk melawan Dai Viet","Menyebarkan agama Buddha ke China","Meminta bekalan tenaga buruh mahir"],"answer":1},{"bab":"Bab 1","question":"Kerajaan Srivijaya menghantar utusan ke China pada abad ketujuh untuk","options":["Mendapatkan pengiktirafan dan memperkukuh persahabatan","Melancarkan serangan ke atas Kerajaan Chola","Membeli barangan tembikar dan sutera","Mempelajari sistem pentadbiran China"],"answer":0},{"bab":"Bab 1","question":"Apakah faedah utama yang diperoleh kerajaan Alam Melayu melalui hubungan diplomatik dengan India?","options":["Pembahagian wilayah jajahan","Bantuan ketenteraan menentang lanun","Memperkukuh hubungan perdagangan dan keagamaan","Pertukaran teknologi pembuatan kapal perang"],"answer":2},{"bab":"Bab 1","question":"Lokasi manakah yang menjadi pusat bagi Kerajaan Kedah Tua?","options":["Pangkalan","Lembah Sungai Mekong","Sungai Mas dan Pangkalan Bujang","Indrapura"],"answer":2},{"bab":"Bab 1","question":"Kerajaan Funan mencapai kemasyhuran semasa pemerintahan Fan Shih-man. Bagaimanakah beliau mencapai kegemilangan tersebut?","options":["Meluaskan empayar ke Teluk Camranh dan menguasai perdagangan","Membina Angkor Wat sebagai pusat ibadat","Menyatukan seluruh wilayah Jawa di bawah satu kuasa","Menghantar utusan untuk memulihkan hubungan dengan Dai Viet"],"answer":0},{"bab":"Bab 1","question":"Kerajaan Gangga Nagara berfungsi sebagai pusat apa pada abad ke-11?","options":["Pusat penyebaran agama Islam","Pusat perdagangan dan pembekal emas","Pusat pemerintahan pusat Majapahit","Pusat pengajian sastera Sanskrit"],"answer":1},{"bab":"Bab 1","question":"Apakah persamaan yang dikongsi oleh kerajaan-kerajaan Alam Melayu?","options":["Mengamalkan sistem pemerintahan demokrasi","Kesamaan dalam aspek geografi, bahasa, dan budaya","Menggunakan mata wang yang sama","Menolak pengaruh budaya luar dari India dan China"],"answer":1},{"bab":"Bab 1","question":"Mengapakah kedudukan strategik Alam Melayu dianggap penting kepada kemajuannya?","options":["Kerana ia terletak jauh dari laluan perdagangan dunia","Kerana ia terlindung daripada pengaruh kuasa luar","Kerana berada di laluan perdagangan timur dan barat","Kerana mempunyai bentuk muka bumi yang bergunung-ganang"],"answer":2},{"bab":"Bab 1","question":"Antara berikut, yang manakah nilai kepemimpinan raja di Alam Melayu yang perlu dicontohi?","options":["Mengutamakan peperangan untuk meluaskan wilayah","Kebijaksanaan dalam menjalinkan hubungan diplomatik","Menutup pintu perdagangan kepada pedagang luar","Memusatkan kuasa sepenuhnya di tangan pembesar"],"answer":1},{"bab":"Bab 1","question":"Kerajaan manakah yang dikaitkan dengan penemuan candi di Lembah Bujang?","options":["Kedah Tua","Srivijaya","Funan","Champa"],"answer":0},{"bab":"Bab 1","question":"\"Pentas Sunda\" merujuk kepada kawasan tanah yang luas yang menghubungkan","options":["Asia Tenggara dengan Australia","Kepulauan Melayu dengan Madagaskar","Gugusan kepulauan dengan tanah besar Asia Tenggara","Tanah Melayu dengan benua Eropah"],"answer":2},{"bab":"Bab 1","question":"Apakah kepentingan baray kepada masyarakat kerajaan Angkor?","options":["Sistem pengairan untuk pertanian","Tempat menyimpan khazanah diraja","Kubu pertahanan daripada serangan musuh","Pusat pendidikan bagi golongan bangsawan"],"answer":0},{"bab":"Bab 1","question":"Hubungan perdagangan kerajaan Alam Melayu dengan pedagang luar didorong oleh tarikan hasil berikut, kecuali","options":["Kapur barus","Rempah-ratus","Emas","Barangan kaca"],"answer":3},{"bab":"Bab 1","question":"Siapakah pemutus kata sepakat dalam kebudayaan masyarakat Alam Melayu purba?","options":["Ketua atau pemimpin masyarakat","Pedagang asing","Pendeta agama","Buruh paksaan"],"answer":0},{"bab":"Bab 1","question":"Kerajaan Champa mencapai kemasyhuran di bawah Che Bong Nga melalui tindakan","options":["Membina baray terbesar di Indrapura","Menerima pengiktirafan daripada kerajaan Chola","Mengatasi ancaman Dai Viet dan meluaskan wilayah","Mengasaskan pelabuhan Oc Eo"],"answer":2},{"bab":"Bab 1","question":"Srivijaya menjadi pusat pengajian agama apa yang tersohor di Alam Melayu?","options":["Hindu","Buddha","Islam","Kristian"],"answer":1},{"bab":"Bab 1","question":"Mengapakah hubungan diplomatik kerajaan Alam Melayu dengan kuasa luar penting dari aspek keselamatan?","options":["Untuk membolehkan rakyat berhijrah ke luar negara","Untuk memudahkan penguasaan wilayah luar","Untuk mengekalkan kedaulatan dan menghindari konflik","Untuk mendapatkan bekalan senjata api moden"],"answer":2},{"bab":"Bab 1","question":"Apakah bukti keintelektualan masyarakat Alam Melayu mengikut sumber yang diberikan?","options":["Kegiatan persuratan yang diwarisi hingga kini","Kemahiran dalam sukan air","Penggunaan sistem kasta yang ketat","Pembinaan jalan raya merentas benua"],"answer":0},{"bab":"Bab 1","question":"Sebagai warganegara Malaysia, mengapakah kita perlu menghargai kegemilangan kerajaan Alam Melayu?","options":["Supaya kita boleh menguasai semula wilayah tersebut","Untuk membentuk jati diri dan rasa bangga terhadap warisan negara","Kerana ia adalah syarat wajib untuk lulus peperiksaan","Untuk memudahkan kita memohon pekerjaan di luar negara"],"answer":1},{"bab":"Bab 2","question":"Raja Funan menggunakan gelaran *Kurung Bnam*. Apakah maksud gelaran tersebut?","options":["Raja segala raja","Raja di muara sungai","Raja di atas gunung","Raja cahaya matahari"],"answer":2},{"bab":"Bab 2","question":"Dalam kerajaan Champa, siapakah yang bertanggungjawab mengutip cukai dan menjaga keamanan di peringkat wilayah?","options":["Datu Pagat","Tuhan Vatakuurah","Sapta Prabu","Yuwaraja"],"answer":0},{"bab":"Bab 2","question":"Kerajaan Srivijaya membahagikan pentadbiran wilayahnya kepada dua. Wilayah *Pradatuan* ditadbir oleh siapa?","options":["Anak-anak raja","Kaum kerabat diraja","Pendeta istana","Datu yang bukan berketurunan raja"],"answer":3},{"bab":"Bab 2","question":"Apakah konsep yang digunakan oleh raja-raja Angkor yang menghubungkan raja dengan dewa?","options":["Dewaraja","Cakravatin","Bodhisattva","Rajadhiraja"],"answer":0},{"bab":"Bab 2","question":"Kerajaan Majapahit mempunyai badan penasihat raja yang dikenali sebagai","options":["Goluon","Sapta Prabu","Pratiyuwaraja","Raja Muda"],"answer":1},{"bab":"Bab 2","question":"Siapakah pembesar yang membantu Raja Funan dalam urusan pentadbiran pusat?","options":["Patih Gajah Mada","Datu Pagat","Goluon dan Asinkul","Tuhan Vatakuurah"],"answer":2},{"bab":"Bab 2","question":"Kerajaan Kedah Tua mempunyai corak pentadbiran yang banyak dipengaruhi oleh kerajaan luar, terutamanya","options":["Srivijaya","Funan","Majapahit","Angkor"],"answer":0},{"bab":"Bab 2","question":"Dalam sistem pentadbiran Srivijaya, putera raja yang bakal menggantikan kedudukan raja dikenali sebagai","options":["Rajakumara","Yuwaraja","Pratiyuwaraja","Parameswara"],"answer":1},{"bab":"Bab 2","question":"Raja Angkor dibantu oleh golongan pembesar dalam urusan keagamaan dan pentadbiran. Antaranya termasuklah","options":["Brhaman","Syahbandar","Penghulu","Temenggung"],"answer":0},{"bab":"Bab 2","question":"Kerajaan Alam Melayu mengamalkan sistem pemerintahan yang sistematik. Apakah ciri utama sistem tersebut?","options":["Sistem Republik","Sistem Beraja","Sistem Demokrasi Berparlimen","Sistem Pemerintahan Tentera"],"answer":1},{"bab":"Bab 2","question":"Mengapakah tanaman padi menjadi kegiatan ekonomi utama bagi kebanyakan kerajaan Alam Melayu?","options":["Mempunyai sistem baray yang canggih","Permintaan yang tinggi daripada pedagang Barat","Kesesuaian tanah dan bekalan air yang mencukupi","Paksaan daripada pihak pemerintah pusat"],"answer":2},{"bab":"Bab 2","question":"Masyarakat kerajaan Angkor membina sistem pengairan yang dikenali sebagai *baray*. Apakah fungsi utama *baray*?","options":["Tempat pembiakan ikan air tawar","Laluan pengangkutan kapal dagang","Takungan air untuk mengairi sawah padi","Benteng pertahanan daripada serangan musuh"],"answer":2},{"bab":"Bab 2","question":"Kerajaan manakah yang membina kolam yang dikenali sebagai \"daun damar\" untuk mengairi sawah padi?","options":["Srivijaya","Champa","Majapahit","Kedah Tua"],"answer":1},{"bab":"Bab 2","question":"Selain padi, masyarakat Alam Melayu juga mengusahakan tanaman rempah-ratus seperti","options":["Bunga cengkih dan buah pala","Kopi dan koko","Getah dan kelapa sawit","Teh dan tembakau"],"answer":0},{"bab":"Bab 2","question":"Apakah hasil hutan yang digunakan sebagai bahan pewangi dan perubatan oleh masyarakat Alam Melayu?","options":["Damar","Rotan","Kapur barus","Kayu cendana"],"answer":2},{"bab":"Bab 2","question":"Masyarakat kerajaan Srivijaya dan Majapahit mahir dalam mendapatkan hasil laut, antaranya termasuklah","options":["Mutiara dan gamat","Ikan paus dan lumba-lumba","Batu karang hitam","Garam mineral"],"answer":0},{"bab":"Bab 2","question":"Apakah barangan pembuatan yang dihasilkan oleh masyarakat kerajaan Majapahit daripada beras?","options":["Kertas tulis","Mi daripada beras","Minyak masak beras","Bahan pewarna kain"],"answer":1},{"bab":"Bab 2","question":"Masyarakat kerajaan Champa mahir dalam menghasilkan barangan daripada tembikar dan juga","options":["Cuka epal","Cuka kelapa","Garam bukit","Minyak wangi gaharu"],"answer":1},{"bab":"Bab 2","question":"Kawasan Pergunungan Hue dalam kerajaan Champa terkenal sebagai lokasi perlombongan","options":["Emas","Bijih timah","Besi","Perak"],"answer":0},{"bab":"Bab 2","question":"Pelabuhan Oc Eo merupakan pusat perdagangan yang sangat masyhur bagi kerajaan","options":["Funan","Champa","Angkor","Kedah Tua"],"answer":0},{"bab":"Bab 2","question":"Kerajaan manakah yang menggunakan pelabuhan Turan dan Kamran sebagai pusat perdagangan utama?","options":["Srivijaya","Champa","Majapahit","Kedah Tua"],"answer":1},{"bab":"Bab 2","question":"Apakah barangan utama yang dibawa oleh pedagang dari China ke Alam Melayu?","options":["Karnelian dan manik","Minyak wangi dan barangan kaca","Sutera dan tembikar","Kain kapas dan emas"],"answer":2},{"bab":"Bab 2","question":"Pedagang dari India membawa barangan seperti batu berharga ke Alam Melayu, iaitu","options":["Kristal","Zamrud","Berlian hitam","Akik dan karnelian"],"answer":3},{"bab":"Bab 2","question":"Mengapakah pelabuhan-pelabuhan di Alam Melayu menjadi tumpuan pedagang luar?","options":["Terletak di laluan perdagangan timur dan barat","Mempunyai sistem mata wang digital","Menyediakan kemudahan asrama percuma","Tidak mengenakan sebarang cukai perdagangan"],"answer":0},{"bab":"Bab 2","question":"Hasil hutan seperti damar digunakan oleh masyarakat Alam Melayu untuk","options":["Menjadi bahan pewarna makanan","Menutup rekahan pada kapal","Membuat hiasan dinding istana","Dijadikan bekalan makanan askar"],"answer":1},{"bab":"Bab 2","question":"Kerajaan Majapahit terkenal dengan aktiviti pembuatan yang unik, iaitu","options":["Menghasilkan kain sutera","Membuat barangan kaca","Pembungkusan daging kerbau","Mengukir batu bersurat"],"answer":2},{"bab":"Bab 2","question":"Pedagang Arab dan Parsi banyak membawa barangan seperti minyak wangi dan","options":["Barangan kaca","Senjata api","Kertas dan dakwat","Gading gajah"],"answer":0},{"bab":"Bab 2","question":"Apakah fungsi utama pelabuhan Kedah Tua di Sungai Mas dan Pangkalan Bujang?","options":["Pusat pengumpulan hasil hutan dan laut","Pusat perdagangan antarabangsa yang penting","Pusat latihan tentera laut kerajaan Chola","Pusat pembinaan kapal perang"],"answer":1},{"bab":"Bab 2","question":"Perlombongan bijih besi di Alam Melayu membolehkan masyarakat menghasilkan","options":["Barang perhiasan emas","Senjata dan alat pertanian","Mata wang gangsa","Kapal dagang yang besar"],"answer":1},{"bab":"Bab 2","question":"Nilai manakah yang perlu ada dalam kalangan pemimpin untuk memastikan kemakmuran ekonomi negara kekal terjamin?","options":["Kepentingan diri sendiri","Kebijaksanaan dalam mengurus sumber","Mengutamakan golongan bangsawan sahaja","Menyekat hubungan diplomatik dengan negara luar"],"answer":1},{"bab":"Bab 3","question":"Penemuan batu bersurat di kerajaan Funan yang bertarikh abad kedua membuktikan penggunaan bahasa apakah sebagai bahasa utama?","options":["Bahasa Sanskrit","Bahasa Melayu Kuno","Bahasa Khmer","Bahasa Jawa Kuno"],"answer":0},{"bab":"Bab 3","question":"Bilakah sistem tulisan Palava dan tulisan Champa Kuno mula dibuktikan melalui penemuan batu bersurat dalam kerajaan Champa?","options":["Abad Pertama","Abad Keenam","Abad Kelapan","Abad Kesebelas"],"answer":1},{"bab":"Bab 3","question":"Masyarakat kerajaan Srivijaya menggunakan tulisan Palava pada batu bersurat mereka. Apakah bahasa yang dipengaruhi oleh Sanskrit dalam penulisan tersebut?","options":["Bahasa Khmer","Bahasa Mon","Bahasa Melayu","Bahasa Bali"],"answer":2},{"bab":"Bab 3","question":"Kerajaan Champa mula menggunakan huruf-huruf Arab yang disesuaikan menjadi tulisan Jawi. Bilakah perkembangan ini bermula?","options":["Abad Kedua","Abad Kelima","Abad Ketujuh","Abad Kelapan"],"answer":3},{"bab":"Bab 3","question":"Kerajaan Angkor mempunyai dua jenis tulisan utama yang ditemukan pada dinding candi. Apakah tulisan tersebut?","options":["Tulisan Palava dan tulisan Khmer","Tulisan Kawi dan tulisan Jawi","Tulisan Sanskrit dan tulisan Hu","Tulisan Mon dan tulisan Melayu"],"answer":0},{"bab":"Bab 3","question":"Karya persuratan termasyhur kerajaan Majapahit, iaitu *Nagarakertagama*, telah dihasilkan oleh siapa pada tahun 1365?","options":["Jayavarman II","Prapanca","Patih Gajah Mada","Raden Wijaya"],"answer":1},{"bab":"Bab 3","question":"Apakah fungsi utama penemuan batu bersurat seperti Karang Brahi dan Palas Pasemah dalam kerajaan Srivijaya?","options":["Merekodkan aktiviti perdagangan antarabangsa","Menceritakan sejarah pembinaan candi","Memerihalkan pengukuhan kerajaan dan taat setia kepada raja","Mencatatkan senarai ubat-ubatan tradisional"],"answer":2},{"bab":"Bab 3","question":"Masyarakat Alam Melayu menghasilkan karya \"saduran\" yang bermaksud","options":["Cerita yang direka sepenuhnya oleh pujangga istana","Karya yang menceritakan asal-usul binatang","Tulisan yang diukir pada kepingan emas dan perak","Cerita yang isi utamanya diambil daripada karya lain dan diadaptasi"],"answer":3},{"bab":"Bab 3","question":"Kerajaan manakah yang membina sistem pengairan yang dikenali sebagai *baray*?","options":["Kerajaan Angkor","Kerajaan Srivijaya","Kerajaan Majapahit","Kerajaan Kedah Tua"],"answer":0},{"bab":"Bab 3","question":"Apakah kepentingan utama pembinaan *baray* kepada kerajaan Funan dan Angkor?","options":["Sebagai benteng pertahanan daripada serangan musuh","Menjamin bekalan air untuk pengairan sawah padi","Tempat menyimpan khazanah dan harta diraja","Pusat pertemuan bagi pedagang luar"],"answer":1},{"bab":"Bab 3","question":"Ukiran kapal pada dinding Candi Borobudur membuktikan kehebatan masyarakat Alam Melayu dalam aspek","options":["Kemahiran bertukang emas dan perak","Kecekapan dalam sistem pentadbiran wilayah","Kemahiran membina kapal dan ilmu pelayaran","Kebijaksanaan dalam membina sistem jalan raya"],"answer":2},{"bab":"Bab 3","question":"Antara berikut, yang manakah merupakan bukti persuratan kerajaan Kedah Tua pada abad kelima?","options":["Manuskrip *Akayet Deva Mano*","Batu bersurat Sdok Kok Thom","Karya *Nagarakertagama*","Batu bersurat di Bukit Choras dan Bukit Meriam"],"answer":3},{"bab":"Bab 3","question":"Siapakah yang menerima pendidikan formal di istana dalam masyarakat kerajaan Alam Melayu?","options":["Golongan pemerintah seperti raja dan bangsawan","Para pedagang asing yang menetap di pelabuhan","Seluruh rakyat jelata tanpa mengira kasta","Golongan hamba yang bekerja di istana"],"answer":0},{"bab":"Bab 3","question":"Pendidikan tidak formal dalam kalangan rakyat jelata lebih memfokuskan kepada","options":["Ilmu astronomi dan pelayaran antarabangsa","Kehidupan harian seperti ilmu ubat-ubatan dan pertukangan","Cara-cara menghasilkan batu bersurat dalam bahasa Sanskrit","Undang-undang bertulis bagi peringkat pusat"],"answer":1},{"bab":"Bab 3","question":"Struktur sosial masyarakat Alam Melayu terbahagi kepada dua kelas utama, iaitu","options":["Golongan Kaya dan Golongan Miskin","Golongan Tentera dan Golongan Awam","Golongan Pemerintah dan Golongan Diperintah","Golongan Tempatan dan Golongan Asing"],"answer":2},{"bab":"Bab 3","question":"Siapakah yang menduduki status tertinggi dalam struktur sosial masyarakat tersebut?","options":["Golongan Bangsawan","Pendeta Istana","Para Ilmuwan","Golongan Diraja (Raja/Sultan)"],"answer":3},{"bab":"Bab 3","question":"Kumpulan manakah yang merangkumi pembesar, ilmuwan, dan pujangga istana?","options":["Bangsawan","Rakyat Merdeka","Hamba","Pedagang"],"answer":0},{"bab":"Bab 3","question":"Apakah peranan utama \"Rakyat Merdeka\" dalam mengukuhkan sistem beraja?","options":["Menjadi penasihat dalam urusan keagamaan","Memberikan taat setia dan menjana ekonomi kerajaan","Menguruskan pengambilan hamba abdi dari luar","Memilih pengganti raja yang baharu"],"answer":1},{"bab":"Bab 3","question":"Antara berikut, yang manakah merupakan kategori hamba dalam masyarakat Alam Melayu?","options":["Pekerja istana dan askar profesional","Petani dan penternak yang memiliki tanah","Tawanan perang dan hamba berhutang","Pedagang kecil-kecilan di pasar"],"answer":2},{"bab":"Bab 3","question":"Keunikan sosiobudaya masyarakat Alam Melayu dapat dilihat melalui sifat \"keterbukaan\" mereka. Apakah kesan daripada sifat ini?","options":["Mengurangkan kestabilan politik kerajaan","Menyekat pengaruh budaya luar daripada berkembang","Melahirkan masyarakat yang tidak mempunyai jati diri","Memperkayakan warisan budaya seperti bahasa dan seni bina"],"answer":3},{"bab":"Bab 3","question":"Epik *Ramayana* dan *Mahabharata* dari India telah disadurkan menjadi karya tempatan seperti","options":["Hikayat Seri Rama","Hikayat Iskandar Zulkarnain","Syair Sultan Maulana","Hikayat Amir Hamzah"],"answer":0},{"bab":"Bab 3","question":"Karya persuratan bercorak Islam mula berkembang di Alam Melayu melalui bentuk sastera seperti","options":["Manuskrip daun lontar","Syair dan gurindam","Ukiran pada dinding candi","Prasasti bahasa Sanskrit"],"answer":1},{"bab":"Bab 3","question":"Apakah kepentingan batu bersurat Sdok Kok Thom kepada sejarah kerajaan Angkor?","options":["Mencatatkan peraturan perdagangan di pelabuhan","Menyenaraikan jenis-jenis rempah-ratus","Mengisahkan pemerintahan Jayavarman II","Merekodkan doa dalam agama Buddha"],"answer":2},{"bab":"Bab 3","question":"Mengapakah perpaduan dan kerjasama antara kelas sosial dianggap penting dalam kerajaan Alam Melayu?","options":["Untuk membolehkan rakyat memilih raja secara demokrasi","Untuk memastikan hamba dapat dibebaskan dengan mudah","Untuk menggalakkan persaingan antara wilayah","Menyumbang kepada kemakmuran dan kestabilan kerajaan"],"answer":3},{"bab":"Bab 3","question":"Persuratan masyarakat kerajaan Alam Melayu membuktikan tahap","options":["Keintelektualan yang tinggi","Kemahiran dalam teknologi persenjataan api","Keinginan untuk menguasai wilayah luar","Pengaruh sistem kasta yang sangat ketat"],"answer":0},{"bab":"Bab 3","question":"Candi yang manakah menjadi bukti seni bina agung kerajaan Srivijaya?","options":["Candi Myson","Candi Muara Takus","Candi Borobudur","Candi Angkor Wat"],"answer":1},{"bab":"Bab 3","question":"Mengapakah masyarakat Alam Melayu mahir dalam seni bina kapal?","options":["Kerana tanah di Alam Melayu tidak subur untuk pertanian","Ingin menyaingi kapal-kapal perang dari Eropah","Kedudukan strategik di laluan perdagangan laut","Paksaan daripada pihak berkuasa pusat"],"answer":2},{"bab":"Bab 3","question":"Sebagai warganegara, mengapakah kita perlu memelihara warisan seni bina lama seperti candi?","options":["Supaya dapat dijual kepada pelabur asing","Untuk membuktikan kita lebih hebat daripada negara lain","Menjadi syarat utama pembangunan bandar moden","Mengekalkan identiti dan rasa bangga terhadap sejarah negara"],"answer":3},{"bab":"Bab 3","question":"Apakah nilai murni yang dapat dipelajari daripada sistem struktur sosial masyarakat dahulu?","options":["Kepentingan taat setia kepada pemimpin","Amalan diskriminasi terhadap golongan bawahan","Menolak sebarang kerjasama dengan pihak luar","Mengutamakan kekayaan peribadi melebihi negara"],"answer":0},{"bab":"Bab 3","question":"Sosiobudaya masyarakat Alam Melayu merupakan satu warisan yang","options":["Tidak lagi relevan dengan kehidupan moden","Sangat bernilai dan harus dipertahankan","Hanya sesuai untuk dikaji oleh pakar arkeologi sahaja","Telah hilang sepenuhnya akibat penjajahan Barat"],"answer":1},{"bab":"Bab 4","question":"Apakah maksud kepercayaan \"Animisme\" yang diamalkan oleh masyarakat awal di Alam Melayu?","options":["Kepercayaan kepada satu tuhan yang maha kuasa","Kepercayaan bahawa setiap makhluk dan objek mempunyai roh atau semangat","Kepercayaan kepada kekuatan dalaman yang dikenali sebagai *mana*","Kepercayaan bahawa raja adalah bayangan dewa di bumi"],"answer":1},{"bab":"Bab 4","question":"Masyarakat purba di Alam Melayu mengamalkan kepercayaan \"Dinamisme\". Apakah ciri utama kepercayaan tersebut?","options":["Pemujaan terhadap roh nenek moyang untuk menjamin kebahagiaan","Penyembahan patung-patung yang diperbuat daripada emas","Kepercayaan kepada hukum karma dan kelahiran semula","Kepercayaan terhadap kekuatan ghaib yang dikenali sebagai *mana* atau semangat"],"answer":3},{"bab":"Bab 4","question":"Kerajaan manakah yang merupakan kerajaan Alam Melayu terawal menerima pengaruh agama Hindu dan Buddha pada abad kedua?","options":["Kerajaan Funan","Kerajaan Srivijaya","Kerajaan Majapahit","Kerajaan Kedah Tua"],"answer":0},{"bab":"Bab 4","question":"Apakah bukti fizikal yang menunjukkan pengaruh agama Hindu yang kuat di kerajaan Champa?","options":["Penemuan patung Buddha di Lembah Bujang","Pembinaan sistem pengairan Baray","Pembinaan kompleks candi di Myson","Ukiran kapal pada dinding Candi Borobudur"],"answer":2},{"bab":"Bab 4","question":"Srivijaya telah menjadi pusat pengajian agama Buddha yang tersohor di Alam Melayu. Siapakah pendeta Buddha dari China yang pernah singgah di sana pada abad ketujuh?","options":["I-Tsing","Chu-Lien","Prapanca","Atisha"],"answer":0},{"bab":"Bab 4","question":"Bilakah agama Islam mula tersebar secara meluas di kerajaan Champa melalui penemuan batu bersurat?","options":["Abad Kelima","Abad Kelapan","Abad Kesebelas","Abad Keempat belas"],"answer":1},{"bab":"Bab 4","question":"Keunikan warisan kerajaan Alam Melayu dapat dilihat melalui sistem pemerintahan. Apakah konsep yang digunakan untuk mengukuhkan kedudukan raja dalam pengaruh Hindu-Buddha?","options":["Konsep Khalifah","Konsep Syura","Konsep Demokrasi","Konsep Dewaraja"],"answer":3},{"bab":"Bab 4","question":"Raja-raja di Alam Melayu sering menggunakan gelaran yang menunjukkan keagungan mereka. Apakah gelaran yang digunakan oleh Raja Funan?","options":["Kurung Bnam","Rajadhiraja","Cakravatin","Sultan"],"answer":0},{"bab":"Bab 4","question":"Masyarakat Alam Melayu sangat bijaksana dalam mengurus sumber alam. Apakah kepentingan pembinaan *Baray* di kerajaan Angkor?","options":["Sebagai tempat pertahanan daripada serangan musuh","Menjamin bekalan air untuk pengairan sawah padi","Menjadi pusat perdagangan antarabangsa","Tempat menyimpan harta karun diraja"],"answer":1},{"bab":"Bab 4","question":"Pelabuhan di Alam Melayu berkembang maju kerana kedudukannya yang strategik. Di manakah letaknya pelabuhan *Oc Eo* yang masyhur?","options":["Kerajaan Champa","Kerajaan Srivijaya","Kerajaan Funan","Kerajaan Majapahit"],"answer":2},{"bab":"Bab 4","question":"Apakah nilai yang diamalkan oleh masyarakat Alam Melayu dalam aspek keagamaan sehingga wujudnya pelbagai candi berlainan agama di lokasi yang sama?","options":["Sifat mementingkan diri","Kecekapan dalam pentadbiran","Keinginan untuk menguasai wilayah lain","Sifat keterbukaan dan toleransi beragama"],"answer":3},{"bab":"Bab 4","question":"Keunikan warisan masyarakat Alam Melayu dalam aspek sosiobudaya dibuktikan melalui penggunaan bahasa serumpun, iaitu","options":["Keluarga bahasa Austronesia","Bahasa Sanskrit sepenuhnya","Bahasa Arab dan Parsi","Bahasa Mandarin kuno"],"answer":0},{"bab":"Bab 4","question":"Siapakah tokoh ulamak yang dikaitkan dengan penyebaran Islam di wilayah tersebut?","options":["Sultan Hamengkubuwono","Patih Gajah Mada","Wali Songo","Raden Wijaya"],"answer":1},{"bab":"Bab 4","question":"Masyarakat Alam Melayu mahir dalam ilmu pelayaran. Apakah bukti yang menunjukkan mereka mampu belayar hingga ke Afrika?","options":["Penulisan dalam kitab *Nagarakertagama*","Ukiran kapal pada dinding Candi Borobudur","Penemuan kompas digital di Palembang","Batu bersurat di Bukit Meriam"],"answer":1},{"bab":"Bab 4","question":"Bahasa Melayu telah menjadi *lingua franca* di Alam Melayu. Apakah maksud *lingua franca*?","options":["Bahasa yang hanya digunakan oleh raja","Bahasa yang digunakan untuk upacara agama sahaja","Bahasa perantaraan dalam urusan perdagangan dan diplomatik","Bahasa yang paling sukar dipelajari oleh orang luar"],"answer":2},{"bab":"Bab 4","question":"Sistem tulisan yang diadaptasi daripada pengaruh India oleh masyarakat Alam Melayu termasuklah","options":["Tulisan Jawi dan Arab","Tulisan Hieroglif","Tulisan Kuneiform","Tulisan Palava dan Kawi"],"answer":3},{"bab":"Bab 4","question":"Masyarakat kerajaan Alam Melayu mewariskan amalan \"Gotong-royong\". Apakah nilai utama amalan ini?","options":["Kerjasama dan permuafakatan dalam masyarakat","Kepatuhan mutlak kepada pemerintah","Persaingan untuk mendapatkan kekayaan","Pengasingan kelas sosial yang ketat"],"answer":0},{"bab":"Bab 4","question":"Apakah fungsi utama \"Candi\" dalam masyarakat kerajaan Alam Melayu sebelum kedatangan Islam?","options":["Sebagai pusat menyimpan bekalan makanan","Sebagai tempat ibadat dan pusat berkumpul masyarakat","Sebagai pusat latihan ketenteraan","Sebagai balai perjumpaan pedagang asing"],"answer":1},{"bab":"Bab 4","question":"Keunikan sistem perundangan kerajaan Alam Melayu bertujuan untuk","options":["Memastikan hamba bekerja dengan lebih kuat","Mengutip cukai yang lebih tinggi daripada rakyat","Menjamin keamanan dan kesejahteraan kerajaan","Menghalau pedagang asing dari pelabuhan"],"answer":2},{"bab":"Bab 4","question":"Sebagai generasi masa kini, mengapakah kita perlu menghargai keunikan warisan kerajaan Alam Melayu?","options":["Supaya kita boleh membina semula candi yang besar","Untuk menyaingi kemajuan teknologi negara Barat","Kerana ia merupakan syarat untuk menjadi warganegara","Untuk membina jati diri dan rasa bangga terhadap identiti bangsa"],"answer":3},{"bab":"Bab 4","question":"\"Hyang\" merupakan istilah yang merujuk kepada apa dalam kepercayaan animisme?","options":["Semangat atau roh nenek moyang","Dewa matahari dalam agama Hindu","Gelaran bagi pemerintah yang adil","Nama bagi sistem pengairan sawah"],"answer":0},{"bab":"Bab 4","question":"Penemuan Batu Bersurat Terengganu membuktikan bahawa","options":["Agama Hindu masih dominan di Tanah Melayu","Agama Islam telah bertapak kukuh di Alam Melayu","Bahasa Sanskrit merupakan bahasa harian rakyat","Masyarakat tempatan menolak pengaruh luar"],"answer":1},{"bab":"Bab 4","question":"Apakah keunikan seni bina Masjid Demak di Jawa yang menunjukkan asimilasi budaya?","options":["Mempunyai kubah emas seperti di Parsi","Menggunakan sistem Baray untuk wuduk","Mempunyai bumbung bertingkat menyerupai seni bina tempatan","Dibina sepenuhnya menggunakan batu marmar dari Rom"],"answer":2},{"bab":"Bab 4","question":"Kebijaksanaan pemimpin kerajaan Alam Melayu dalam aspek ekonomi dapat dilihat melalui","options":["Pembinaan benteng pertahanan daripada pokok bakau","Penggunaan mata wang kertas yang sistematik","Penutupan pintu perdagangan kepada pedagang China","Pembinaan sistem pengairan yang memajukan pertanian"],"answer":3},{"bab":"Bab 4","question":"Apakah kesan amalan menghormati agama lain dalam kalangan masyarakat kerajaan Alam Melayu?","options":["Mewujudkan keharmonian dan kestabilan politik","Menyebabkan keruntuhan moral dalam kalangan pemuda","Menggalakkan peperangan saudara antara wilayah","Menghalang kemasukan teknologi dari luar"],"answer":0},{"bab":"Bab 4","question":"Candi Angkor Wat di Kemboja merupakan bukti kehebatan seni bina bagi kerajaan","options":["Funan","Angkor","Champa","Srivijaya"],"answer":1},{"bab":"Bab 4","question":"Persuratan masyarakat Alam Melayu pada peringkat awal berbentuk","options":["Manuskrip kertas moden","Rakaman suara pada piring hitam","Tradisi lisan dan batu bersurat","Cetakan mesin matrik"],"answer":2},{"bab":"Bab 4","question":"Struktur sosial masyarakat Alam Melayu membantu mengukuhkan sistem beraja melalui","options":["Pemberian gaji yang tinggi kepada rakyat","Sistem pemilihan raja secara undian","Kebebasan hamba untuk keluar daripada sistem","Konsep taat setia rakyat kepada pemerintah"],"answer":3},{"bab":"Bab 4","question":"Apakah peranan golongan pembesar dalam keunikan warisan pentadbiran kerajaan Alam Melayu?","options":["Membantu raja dalam urusan pentadbiran dan kutipan cukai","Menjadi pengganti raja secara automatik","Menguruskan aktiviti pertanian di luar bandar sahaja","Menjadi hamba kepada golongan rakyat merdeka"],"answer":0},{"bab":"Bab 4","question":"Keunikan warisan masyarakat Alam Melayu yang masih kekal hingga kini dalam aspek bahasa ialah","options":["Penggunaan bahasa Latin dalam perundangan","Penggunaan tulisan Hieroglif secara meluas","Penggunaan bahasa Melayu sebagai bahasa kebangsaan Malaysia","Penghapusan semua kata pinjaman daripada Sanskrit"],"answer":2},{"bab":"Bab 5","question":"Siapakah tokoh yang bertanggungjawab mengasaskan Kesultanan Melayu Melaka pada sekitar tahun 1400?","options":["Parameswara","Sultan Muzaffar Shah","Sultan Mansur Shah","Sang Nila Utama"],"answer":0},{"bab":"Bab 5","question":"Sebelum tiba di Melaka, Parameswara telah melarikan diri dari Palembang menuju ke lokasi manakah?","options":["Majapahit","Temasik","Kedah Tua","Srivijaya"],"answer":1},{"bab":"Bab 5","question":"Apakah faktor geografi yang menyebabkan Parameswara memilih muara Sungai Bertam sebagai pusat pemerintahan?","options":["Kawasannya yang bergunung-ganang sebagai benteng","Terlindung daripada serangan lanun dari Laut China Selatan","Laluan perdagangan utama di Selat Melaka yang strategik","Mempunyai tanah rata yang luas untuk tanaman padi"],"answer":2},{"bab":"Bab 5","question":"Pokok bakau dan api-api di pesisir pantai Melaka berfungsi sebagai","options":["Sumber kayu untuk membina kapal dagang","Bahan mentah utama bagi industri kraf tangan","Petunjuk arah bagi pedagang luar yang singgah","Benteng pertahanan dan pelindung semula jadi"],"answer":3},{"bab":"Bab 5","question":"Dalam Sistem Pembesar Empat Lipatan, siapakah pembesar yang bertindak sebagai penasihat raja dan ketua hakim?","options":["Bendahara","Penghulu Bendahari","Temenggung","Laksamana"],"answer":0},{"bab":"Bab 5","question":"Jawatan manakah yang bertanggungjawab menguruskan urusan perdagangan dan menyelia pelabuhan Melaka?","options":["Syahbandar","Syahbandar (Ulang: Pilihan B juga Syahbandar untuk tujuan purata)","Laksamana","Temenggung"],"answer":1},{"bab":"Bab 5","question":"Berapakah jumlah fasal yang terkandung dalam *Hukum Kanun Melaka*?","options":["10 fasal","22 fasal","44 fasal","99 fasal"],"answer":2},{"bab":"Bab 5","question":"Siapakah yang digelar sebagai \"Raja di laut\" mengikut *Undang-Undang Laut Melaka*?","options":["Sultan","Laksamana","Syahbandar","Nakhoda"],"answer":3},{"bab":"Bab 5","question":"Kesultanan Melayu Melaka memperluaskan empayarnya melalui tiga cara utama. Cara manakah yang melibatkan kerajaan Kelantan dan Inderagiri?","options":["Penaklukan","Perkahwinan","Naungan","Perdagangan"],"answer":0},{"bab":"Bab 5","question":"Sultan Mansur Shah telah mengukuhkan empayar Melaka melalui perkahwinan dengan puteri dari kerajaan","options":["China","Majapahit","Siam","Ryukyu"],"answer":1},{"bab":"Bab 5","question":"Kerajaan manakah yang dikategorikan sebagai \"Tanah Naungan\" di bawah Kesultanan Melayu Melaka?","options":["Pahang","Siak","Kedah dan Patani","Kampar"],"answer":2},{"bab":"Bab 5","question":"Mengapakah Melaka menghantar utusan diplomatik ke China pada abad ke-15?","options":["Untuk memohon bantuan tenaga buruh mahir","Untuk menyebarkan agama Islam di China","Untuk memajukan teknologi pembuatan tembikar","Untuk mendapatkan pengiktirafan dan perlindungan keselamatan"],"answer":3},{"bab":"Bab 5","question":"Melaka dikenali sebagai pusat penyebaran agama Islam yang utama. Apakah bukti fizikal yang menyokong penyataan ini?","options":["Perkembangan institusi pendidikan seperti masjid dan madrasah","Pembinaan candi-candi besar di sekitar kota","Penggunaan tulisan Hieroglif pada batu nisan","Penerimaan ajaran Buddha dari India"],"answer":0},{"bab":"Bab 5","question":"Bahasa apakah yang digunakan sebagai *lingua franca* dalam urusan perdagangan di Melaka?","options":["Bahasa Sanskrit","Bahasa Melayu","Bahasa Arab","Bahasa Mandarin"],"answer":1},{"bab":"Bab 5","question":"Pedagang dari India dan Arab dikenakan cukai tetap sebanyak berapa peratus di pelabuhan Melaka?","options":["3 peratus","5 peratus","6 peratus","10 peratus"],"answer":2},{"bab":"Bab 5","question":"Apakah peranan utama pelabuhan Melaka sebagai pusat *entrepot*?","options":["Hanya menjual barangan tempatan kepada penduduk setempat","Menjadi pusat latihan tentera laut antarabangsa","Menyekat kemasukan kapal dagang dari Barat","Pusat pengumpulan dan pengedaran barangan dagangan dunia"],"answer":3},{"bab":"Bab 5","question":"Bagaimanakah masalah kepimpinan menjadi faktor kejatuhan Melaka ke tangan Portugis?","options":["Perebutan kuasa antara pembesar dan amalan rasuah","Pemimpin terlalu sibuk menguruskan aktiviti pertanian","Raja melarikan diri ke luar negara sebelum serangan","Pemimpin menolak hubungan diplomatik dengan China"],"answer":0},{"bab":"Bab 5","question":"Siapakah tokoh yang dikatakan melakukan pembelotan sehingga membantu Portugis menakluki Melaka?","options":["Tun Mutahir","Si Kitol","Hang Nadim","Raja Mendeliar"],"answer":1},{"bab":"Bab 5","question":"Bilakah serangan kedua Portugis terhadap Melaka yang membawa kepada kejatuhan kerajaan tersebut?","options":["25 Julai 1511","15 Ogos 1511","10 Ogos 1511","24 Ogos 1511"],"answer":2},{"bab":"Bab 5","question":"Siapakah pemimpin Portugis yang mengetuai armada serangan ke atas Melaka pada tahun 1511?","options":["Lopez de Sequeira","Vasco da Gama","Ferdinand Magellan","Alfonso de Albuquerque"],"answer":3},{"bab":"Bab 5","question":"Sebagai warganegara, apakah iktibar yang paling penting daripada sejarah kejatuhan Melaka?","options":["Kepentingan perpaduan rakyat dan taat setia kepada negara","Kepunyaan senjata api yang paling moden sahaja","Menutup pintu perdagangan kepada semua kuasa asing","Bergantung sepenuhnya kepada bantuan ketenteraan luar"],"answer":0},{"bab":"Bab 5","question":"Apakah gelaran bagi pemerintah Melaka selepas memeluk agama Islam?","options":["Raja","Sultan","Maharaja","Shah"],"answer":1},{"bab":"Bab 5","question":"Pedagang yang datang dari wilayah yang tidak mempunyai hubungan diplomatik dengan Melaka dikenakan cukai sebanyak","options":["1 peratus","3 peratus","5 peratus","8 peratus"],"answer":2},{"bab":"Bab 5","question":"Mengapakah nakhoda dianggap sangat berkuasa di dalam sebuah kapal dagang?","options":["Kerana nakhoda adalah pemilik kapal tersebut","Nakhoda mempunyai hubungan peribadi dengan Sultan","Nakhoda bertugas mengutip cukai bagi pihak Portugis","Nakhoda diibaratkan sebagai \"Raja\" di dalam kapal"],"answer":3},{"bab":"Bab 5","question":"\"Maka Raja Muhammad pun diserahkan baginda kepada Seri Bija Diraja, disuruh rajakan di Pahang.\"\nPenyataan di atas berkaitan dengan pengasasan kerajaan","options":["Pahang","Perak","Terengganu","Selangor"],"answer":0},{"bab":"Bab 5","question":"Kerajaan Kedah pernah menghantar \"Bunga Emas\" kepada kerajaan Siam sebagai tanda","options":["Pembayaran hutang peperangan","Persahabatan dan menjamin keamanan","Hadiah perkahwinan diraja","Bayaran cukai perdagangan tahunan"],"answer":1},{"bab":"Bab 5","question":"Keunikan warisan Kesultanan Melayu Melaka yang paling utama dalam memupuk keharmonian masyarakat ialah","options":["Pembinaan kubu yang tebal","Penguasaan bahasa asing yang banyak","Amalan toleransi dan perpaduan pelbagai kaum","Penggunaan sistem mata wang emas sepenuhnya"],"answer":2},{"bab":"Bab 5","question":"Portugis menggunakan kelebihan teknologi manakah untuk menewaskan tentera Melaka?","options":["Strategi perang gerila di dalam hutan","Penggunaan gajah perang yang lebih banyak","Kapal dagang yang lebih kecil dan laju","Meriam dan senjata api yang lebih canggih"],"answer":3},{"bab":"Bab 5","question":"Apakah nama pokok yang menjadi inspirasi kepada nama kerajaan Melaka mengikut legenda?","options":["Pokok Melaka","Pokok Bakau","Pokok Api-api","Pokok Beringin"],"answer":0},{"bab":"Bab 5","question":"Kumpulan manakah yang memainkan peranan penting sebagai penjaga keselamatan laut dan pengiring Sultan?","options":["Pedagang asing","Orang Laut","Hamba berhutang","Buruh paksa"],"answer":1},{"bab":"Bab 6","question":"Siapakah tokoh yang mengasaskan Kesultanan Johor Riau pada tahun 1528?","options":["Sultan Alauddin Riayat Shah II","Sultan Mahmud Shah","Sultan Muzaffar Shah","Sultan Abdul Jalil Shah"],"answer":0},{"bab":"Bab 6","question":"Parameswara memilih Melaka, manakala Sultan Alauddin Riayat Shah II memilih lokasi ini sebagai pusat pemerintahan pertama Johor. Apakah lokasi tersebut?","options":["Kota Sayong","Pekan Tua","Kota Batu","Kota Kara"],"answer":1},{"bab":"Bab 6","question":"Mengapakah pusat pemerintahan Johor Riau sering berpindah dari satu lokasi ke lokasi yang lain?","options":["Kerana bencana alam yang kerap berlaku","Mencari kawasan pertanian yang lebih luas","Strategi pertahanan dan keselamatan daripada ancaman Portugis dan Acheh","Memenuhi permintaan pedagang dari China"],"answer":2},{"bab":"Bab 6","question":"Apakah fungsi utama pembinaan \"Kota Kara\" di Johor semasa peringkat awal pengasasan?","options":["Sebagai pusat pengajian agama Islam","Sebagai pusat pengumpulan hasil hutan","Sebagai istana kediaman rasmi Sultan","Sebagai benteng pertahanan daripada serangan Portugis"],"answer":3},{"bab":"Bab 6","question":"Persaingan antara Johor, Acheh, dan Portugis selama hampir 100 tahun dikenali sebagai","options":["Perang Tiga Segi","Perang Seratus Tahun","Perang Saudara","Perang Salib"],"answer":0},{"bab":"Bab 6","question":"Siapakah kuasa luar yang menjadi sekutu Johor untuk mengalahkan Portugis di Melaka pada tahun 1641?","options":["British","Belanda (VOC)","Siam","Bugis"],"answer":1},{"bab":"Bab 6","question":"\"Beliau berjaya mengembalikan kedaulatan Johor daripada ancaman kerajaan Jambi pada abad ke-17.\" Tokoh yang dimaksudkan ialah","options":["Tun Mutahir","Tun Perak","Laksamana Tun Abdul Jamil","Raja Kechil"],"answer":2},{"bab":"Bab 6","question":"Mengapakah Johor Riau mampu muncul sebagai pusat perdagangan yang unggul atau entrepot di Alam Melayu?","options":["Mempunyai sistem mata wang digital","Memberi asrama percuma kepada semua pedagang","Menutup laluan perdagangan kepada kuasa Barat","Kedudukan yang strategik di selatan Selat Melaka"],"answer":3},{"bab":"Bab 6","question":"Johor Riau terkenal dengan penghasilan karya agung dalam bidang persuratan. Apakah tajuk karya yang menceritakan salasilah raja-raja Melayu?","options":["Sulalatus Salatin (Sejarah Melayu)","Tuhfat al-Nafis","Hikayat Hang Tuah","Gurindam Dua Belas"],"answer":0},{"bab":"Bab 6","question":"Tokoh manakah yang merupakan pengarang tersohor bagi karya *Tuhfat al-Nafis*?","options":["Tun Sri Lanang","Raja Ali Haji","Tun Abdul Jamil","Sultan Zainal Abidin III"],"answer":1},{"bab":"Bab 6","question":"Apakah kemudahan utama yang disediakan di pelabuhan Johor untuk menarik minat pedagang asing?","options":["Kedai bebas cukai sepenuhnya","Perkhidmatan kapal tunda moden","Gudang bawah tanah untuk menyimpan barangan dan perlindungan kebakaran","Sistem pengairan baray untuk bekalan air"],"answer":2},{"bab":"Bab 6","question":"Kesultanan Johor Riau menggunakan pelbagai jenis mata wang dalam urusan perdagangan. Antaranya termasuklah","options":["Mata wang kertas","Dolar Sepanyol","Syiling Gangsa China","Mata wang emas (Mas) dan Perak (Kupang)"],"answer":3},{"bab":"Bab 6","question":"Siapakah yang menjadi pengasas Kesultanan Melayu Pahang pada tahun 1470?","options":["Sultan Muhammad Shah","Sultan Mansur Shah","Raja Lumu","Tun Zainal"],"answer":0},{"bab":"Bab 6","question":"Sultan Muzaffar Shah merupakan sultan pertama bagi negeri manakah selepas dijemput oleh pembesar tempatan?","options":["Pahang","Perak","Selangor","Terengganu"],"answer":1},{"bab":"Bab 6","question":"Kesultanan Selangor diasaskan oleh Raja Lumu pada tahun 1766. Beliau menggunakan gelaran","options":["Sultan Muzaffar Shah","Sultan Zainal Abidin I","Sultan Salehuddin Shah","Sultan Mahmud Shah"],"answer":2},{"bab":"Bab 6","question":"Pengasasan Kesultanan Terengganu mempunyai kaitan rapat dengan Johor. Siapakah tokoh Johor yang dihantar untuk memerintah Terengganu?","options":["Tun Saban","Raja Melewar","Syed Hussin Jamalullail","Tun Zainal Abidin (Sultan Zainal Abidin I)"],"answer":3},{"bab":"Bab 6","question":"Undang-undang manakah yang diamalkan di negeri Perak yang mengandungi 99 soalan dan jawapan?","options":["Undang-Undang 99 Perak","Hukum Kanun Pahang","Adat Perpatih","Itqan al-Muluk"],"answer":0},{"bab":"Bab 6","question":"Majoriti negeri-negeri Melayu seperti Johor, Pahang, dan Perak mengamalkan sistem adat","options":["Adat Perpatih","Adat Temenggung","Adat Patih Gajah Mada","Adat Beraja"],"answer":1},{"bab":"Bab 6","question":"Apakah kepentingan \"Nobat\" dalam upacara pertabalan Sultan di negeri-negeri Melayu?","options":["Sebagai hiburan untuk rakyat jelata","Sebagai alat untuk memanggil tentera","Sebagai lambang kebesaran dan kedaulatan diraja","Sebagai hadiah daripada pedagang asing"],"answer":2},{"bab":"Bab 6","question":"Dalam urusan pelabuhan Johor, siapakah pegawai yang bertanggungjawab menguruskan pendaftaran kapal dan kutipan cukai?","options":["Bendahara","Laksamana","Temenggung","Syahbandar"],"answer":3},{"bab":"Bab 6","question":"Mengapakah kita perlu mencontohi kebijaksanaan pemimpin Johor dalam menghadapi ancaman Portugis?","options":["Untuk memastikan kedaulatan negara terus terpelihara","Untuk memudahkan penguasaan wilayah luar","Supaya dapat menjalinkan perkahwinan politik","Untuk mendapatkan bekalan senjata percuma"],"answer":0},{"bab":"Bab 6","question":"Kegiatan persuratan di Johor Riau membuktikan masyarakat Melayu mempunyai","options":["Kemahiran membina kapal perang","Budaya intelektual yang tinggi","Keinginan untuk menjajah negara jiran","Sistem kasta yang sangat ketat"],"answer":1},{"bab":"Bab 6","question":"Apakah iktibar utama daripada tindakan Johor berpindah-pindah pusat pemerintahan?","options":["Kita harus sentiasa mencari kekayaan baru","Kita perlu mengelak daripada berdagang dengan orang asing","Kepentingan merancang strategi yang bijak untuk kelangsungan negara","Pemimpin tidak perlu menetap di satu tempat sahaja"],"answer":2},{"bab":"Bab 6","question":"Hasil bumi manakah yang menjadi tarikan utama kepada kemajuan ekonomi di negeri Perak?","options":["Emas","Kapur Barus","Kayu Cendana","Bijih Timah"],"answer":3},{"bab":"Bab 6","question":"Kerajaan Kedah pernah menghantar \"Bunga Emas\" kepada Siam. Apakah tujuan utama tindakan tersebut?","options":["Sebagai tanda persahabatan dan menjamin keamanan","Membayar ufti hasil peperangan","Meminta bantuan bekalan makanan","Menunjukkan ketaatan sebagai wilayah jajahan"],"answer":0},{"bab":"Bab 6","question":"Antara berikut, manakah nilai yang ditunjukkan oleh pembesar Perak apabila menjemput waris Melaka untuk menjadi Sultan?","options":["Keberanian berperang","Kesetiaan terhadap institusi beraja","Mementingkan kuasa peribadi","Sifat keterbukaan kepada penjajah"],"answer":1},{"bab":"Bab 6","question":"\"Orang Laut\" memainkan peranan penting dalam kegemilangan Johor Riau sebagai","options":["Pengutip cukai di pasar","Pendeta di istana","Pengawal keselamatan perairan dan pengiring Sultan","Buruh di ladang lada hitam"],"answer":2},{"bab":"Bab 6","question":"Kesultanan Johor Riau dianggap sebagai \"Pewaris Kesultanan Melayu Melaka\". Apakah bukti utama penyataan ini?","options":["Menggunakan bahasa Portugis dalam pentadbiran","Menghapuskan semua tradisi lama Melaka","Memindahkan kota Melaka ke Singapura","Mengekalkan sistem pentadbiran dan adat istiadat Melaka"],"answer":3},{"bab":"Bab 6","question":"Struktur pentadbiran di Pahang diketuai oleh Sultan dan dibantu oleh golongan pembesar yang dikenali sebagai","options":["Pembesar Berempat","Sapta Prabu","Datu Pagat","Ibu Soko"],"answer":0},{"bab":"Bab 6","question":"Sebagai generasi muda, mengapakah kita perlu memelihara warisan sejarah Kesultanan Johor Riau?","options":["Untuk membolehkan kita menuntut wilayah tersebut semula","Untuk memperkukuh identiti bangsa dan jati diri negara","Kerana ia adalah syarat untuk bekerja di sektor pelancongan","Supaya kita boleh membina semula kota kayu di zaman moden"],"answer":1},{"bab":"Bab 7","question":"Siapakah putera Sultan Mansur Shah (Melaka) yang ditabalkan sebagai Sultan Pahang yang pertama pada tahun 1470?","options":["Sultan Muhammad Shah","Sultan Muzaffar Shah","Sultan Abdul Jalil Shah","Sultan Mahmud Shah"],"answer":0},{"bab":"Bab 7","question":"Kesultanan Perak telah diasaskan pada tahun 1528 oleh Sultan Muzaffar Shah. Bagaimanakah beliau boleh menjadi sultan di Perak?","options":["Melalui penaklukan tentera Melaka","Dijemput oleh pembesar Perak, iaitu Tun Saban dan Tok Temong","Dilantik secara rasmi oleh kuasa British","Memenangi peperangan saudara di kawasan Manjung"],"answer":1},{"bab":"Bab 7","question":"Tun Zainal Abidin merupakan pengasas Kesultanan Terengganu pada tahun 1708. Apakah gelaran yang digunakan oleh beliau?","options":["Sultan Muzaffar Shah","Sultan Zainal Abidin I","Sultan Mansur Shah II","Sultan Salehuddin Shah"],"answer":1},{"bab":"Bab 7","question":"Kesultanan Selangor diasaskan oleh Raja Lumu pada tahun 1766. Beliau merupakan putera kepada tokoh Bugis yang terkenal, iaitu","options":["Daeng Parani","Daeng Merewah","Daeng Chelak","Daeng Kemboja"],"answer":2},{"bab":"Bab 7","question":"Siapakah yang telah menabalkan Raja Lumu sebagai Sultan Selangor dengan gelaran Sultan Salehuddin Shah?","options":["Sultan Johor","Sultan Pahang","Sultan Terengganu","Sultan Perak"],"answer":3},{"bab":"Bab 7","question":"Negeri-negeri seperti Pahang, Perak dan Selangor mewarisi sistem pentadbiran daripada Kesultanan Melayu Melaka yang dikenali sebagai","options":["Sistem Pembesar Empat Lipatan","Sistem Demokrasi Berparlimen","Sistem Sapta Prabu","Sistem Ketua Masyarakat"],"answer":0},{"bab":"Bab 7","question":"Antara berikut, yang manakah merupakan ciri unik *Undang-Undang 99 Perak*?","options":["Mengandungi 44 fasal undang-undang laut","Berbentuk soal jawab dan mengandungi 99 soalan serta jawapan","Hanya menyentuh tentang urusan perdagangan di pelabuhan","Diterbitkan sepenuhnya dalam bahasa Portugis"],"answer":1},{"bab":"Bab 7","question":"Warisan *Hukum Kanun Melaka* dapat dilihat dalam perundangan negeri Pahang melalui","options":["Undang-Undang Kedah","Hukum Kanun Pahang","Itqan al-Muluk","Adat Perpatih"],"answer":1},{"bab":"Bab 7","question":"Majoriti Kesultanan Melayu seperti Pahang, Perak, dan Selangor mengamalkan sistem adat yang sama dengan Melaka, iaitu","options":["Adat Perpatih","Adat Temenggung","Adat Patih Gajah Mada","Adat Pepatih Minangkabau"],"answer":1},{"bab":"Bab 7","question":"Apakah kepentingan \"Nobat\" dalam tradisi Kesultanan Melayu?","options":["Sebagai alat muzik hiburan rakyat jelata","Sebagai isyarat untuk memulakan peperangan","Sebagai lambang kebesaran dan kedaulatan diraja","Sebagai hadiah untuk para pedagang asing"],"answer":2},{"bab":"Bab 7","question":"Negeri manakah yang terkenal sebagai pengeluar utama hasil bumi bijih timah sejak abad ke-16?","options":["Pahang","Perak","Terengganu","Selangor"],"answer":1},{"bab":"Bab 7","question":"Mengapakah jawatan \"Syahbandar\" dikekalkan dalam struktur pentadbiran negeri-negeri Melayu selepas kejatuhan Melaka?","options":["Untuk menguruskan urusan perdagangan dan pelabuhan","Untuk menjadi ketua hakim di peringkat pusat","Untuk memimpin angkatan tentera di laut","Untuk mengutip cukai daripada petani di pedalaman"],"answer":0},{"bab":"Bab 7","question":"Sultan Zainal Abidin I mendirikan pusat pemerintahan pertama Terengganu di lokasi manakah?","options":["Kota Batu","Pekan Tua","Tanjung Baru, Kuala Berang","Kuala Selangor"],"answer":2},{"bab":"Bab 7","question":"Apakah nilai murni yang ditunjukkan oleh pembesar Perak apabila menjemput waris Kesultanan Melaka untuk memerintah?","options":["Keberanian","Kesetiaan terhadap institusi beraja","Kebijaksanaan berdagang","Toleransi beragama"],"answer":1},{"bab":"Bab 7","question":"Alat kebesaran diraja yang diwarisi daripada Melaka dan digunakan dalam upacara pertabalan termasuklah","options":["Baray","Keris Panjang Diraja","Patung Kenyalang","Candi Borobudur"],"answer":1},{"bab":"Bab 7","question":"Dalam aspek sosiobudaya, istana memainkan peranan penting sebagai","options":["Pusat pentadbiran dan pusat kebudayaan","Tempat tinggal untuk hamba berhutang sahaja","Gudang penyimpanan bijih timah terbesar","Pelabuhan entrepot bagi pedagang Barat"],"answer":0},{"bab":"Bab 7","question":"Karya persuratan *Syair Sultan Maulana* yang dihasilkan di Kedah menceritakan tentang","options":["Asal-usul raja-raja Melayu","Undang-undang jual beli di pasar","Kisah perang tentera Kedah","Hikayat Nabi-nabi"],"answer":2},{"bab":"Bab 7","question":"Masyarakat di negeri Perak menggunakan sistem pengairan tradisional untuk penanaman padi yang dikenali sebagai","options":["Baray","Kincir air","Daun damar","Terusan air"],"answer":1},{"bab":"Bab 7","question":"Gelaran \"Yang di-Pertuan Besar\" merupakan gelaran bagi pemerintah di negeri","options":["Selangor","Pahang","Perak","Negeri Sembilan"],"answer":3},{"bab":"Bab 7","question":"Antara berikut, manakah merupakan hasil hutan yang diperdagangkan oleh kerajaan-kerajaan Melayu?","options":["Damar dan rotan","Kain sutera halus","Barangan kaca moden","Seramik dari China"],"answer":0},{"bab":"Bab 7","question":"Pendidikan tidak formal bagi rakyat jelata di negeri-negeri Melayu lebih memfokuskan kepada","options":["Ilmu astronomi","Kemahiran pertukangan dan ilmu ubat-ubatan","Cara menulis batu bersurat Sanskrit","Bahasa Portugis untuk perdagangan"],"answer":1},{"bab":"Bab 7","question":"Apakah peranan utama \"Orang Laut\" dalam membantu kedaulatan Kesultanan Melayu?","options":["Menjadi petani di kawasan sawah padi","Mengusahakan perlombongan emas","Menjadi penjaga keselamatan perairan dan pengiring sultan","Menjadi pendeta agama di istana"],"answer":2},{"bab":"Bab 7","question":"Mengapakah pusat pentadbiran negeri-negeri Melayu sering berpindah-randah pada zaman dahulu?","options":["Sebagai strategi pertahanan dan keselamatan","Kerana arahan daripada pedagang China","Mencari kawasan yang tidak mempunyai hutan","Mengikut arah tiupan angin monsun"],"answer":0},{"bab":"Bab 7","question":"Sistem penggantian takhta di negeri Perak adalah unik kerana menggunakan sistem","options":["Lantikan oleh British","Anak sulung lelaki sahaja","Sistem Giliran","Undian oleh rakyat jelata"],"answer":2},{"bab":"Bab 7","question":"Sebagai warganegara, mengapakah kita perlu menghargai keunikan warisan negeri-negeri Melayu?","options":["Untuk memudahkan kita menjajah negara lain","Supaya kita boleh menghapuskan adat lama","Untuk membina identiti bangsa dan jati diri yang kuat","Kerana ia merupakan syarat untuk melancong ke luar negara"],"answer":2},{"bab":"Bab 7","question":"Kesultanan manakah yang mempunyai hubungan sejarah yang sangat rapat dengan Kesultanan Johor Riau dari segi pengasasan?","options":["Terengganu","Selangor","Perak","Kedah"],"answer":0},{"bab":"Bab 7","question":"Keintelektualan masyarakat Melayu dalam bidang persuratan dapat dilihat melalui penghasilan karya agung seperti","options":["Nagarakertagama","Tuhfat al-Nafis","Mahabharata","Jataka"],"answer":1},{"bab":"Bab 7","question":"\"Hidup dikandung adat, mati dikandung tanah.\" Perbilangan ini sering dikaitkan dengan masyarakat yang mengamalkan","options":["Adat Temenggung","Adat Perpatih","Adat Raja-raja","Adat Barat"],"answer":1},{"bab":"Bab 7","question":"Apakah faktor utama yang menyebabkan Kesultanan Selangor berkembang maju dari segi ekonomi pada abad ke-18?","options":["Kekayaan hasil bijih timah dan perdagangan","Penutupan pelabuhan kepada pedagang luar","Penggunaan sistem baray yang canggih","Bergantung sepenuhnya kepada bantuan Siam"],"answer":0},{"bab":"Bab 7","question":"Kebijaksanaan pemimpin dalam mengekalkan kedaulatan negara dapat dicontohi melalui tindakan","options":["Menyerahkan wilayah kepada kuasa asing tanpa syarat","Menjalinkan hubungan diplomatik yang bijak","Mengutamakan kepentingan diri sendiri","Menghapuskan semua jawatan pembesar tempatan"],"answer":1},{"bab":"Bab 8","question":"Siapakah yang mengasaskan kerajaan Kedah pada sekitar tahun 630 Masihi?","options":["Maharaja Derbar Raja","Maharaja Diraja","Sultan Muzaffar Shah","Raja Melewar"],"answer":0},{"bab":"Bab 8","question":"Kerajaan Kelantan telah berjaya disatukan pada tahun 1762 melalui usaha gigih tokoh bernama","options":["Long Gaffar","Long Yunus","Sultan Muhammad I","Wan Keris"],"answer":1},{"bab":"Bab 8","question":"Siapakah tokoh yang diiktiraf oleh Siam sebagai Raja Perlis pada tahun 1843?","options":["Sultan Dhiauddin Mukarram Shah","Syed Abu Bakar Jamalullail","Syed Hussin Jamalullail","Arau Long Yunus"],"answer":2},{"bab":"Bab 8","question":"Siapakah yang menjadi pemerintah pertama Negeri Sembilan dengan gelaran Yamtuan Besar?","options":["Raja Ali","Raja Hitam","Raja Lenggang","Raja Melewar"],"answer":3},{"bab":"Bab 8","question":"Di manakah pusat pentadbiran yang awal diasaskan oleh Long Yunus di Kelantan?","options":["Kota Kubang Labu","Kota Bharu","Sabak","Pasir Pekan"],"answer":0},{"bab":"Bab 8","question":"Mengikut sumber sastera, pengasas kerajaan Kedah dikatakan berasal daripada keturunan raja dari wilayah","options":["Parsi dan Rom","Parsi","India","China"],"answer":1},{"bab":"Bab 8","question":"Arau merupakan pusat pemerintahan bagi kerajaan","options":["Kedah","Kelantan","Perlis","Negeri Sembilan"],"answer":2},{"bab":"Bab 8","question":"Raja Melewar yang memulakan sistem beraja di Negeri Sembilan sebenarnya merupakan putera dari","options":["Johor","Palembang","Kedah","Minangkabau"],"answer":3},{"bab":"Bab 8","question":"Apakah kepentingan \"Bunga Emas\" yang dihantar oleh negeri Kedah, Kelantan dan Perlis kepada kerajaan Siam?","options":["Sebagai tanda persahabatan dan menjamin keamanan","Sebagai cukai hasil pertanian tahunan","Sebagai bayaran untuk bantuan ketenteraan","Sebagai hadiah perkahwinan diraja"],"answer":0},{"bab":"Bab 8","question":"Hubungan diplomatik antara negeri-negeri Melayu ini terjalin melalui cara","options":["Peperangan dan penaklukan","Perdagangan dan utusan diplomatik","Perlantikan pembesar dari luar","Pembinaan sistem baray bersama"],"answer":1},{"bab":"Bab 8","question":"Mengapakah pelabuhan dianggap sangat kritikal kepada kemajuan kerajaan Kedah Tua dan kerajaan Melayu yang lain?","options":["Sebagai tempat latihan tentera laut Siam","Sebagai pusat simpanan senjata api dari Barat","Menjadi nadi utama kemakmuran ekonomi dan perdagangan","Sebagai lambang kekuasaan penjajah"],"answer":2},{"bab":"Bab 8","question":"Apakah mercu tanda geografi utama yang membantu pedagang purba mengenal pasti laluan ke pelabuhan Kedah?","options":["Bukit Choras","Lembah Bujang","Sungai Merbok","Gunung Jerai"],"answer":3},{"bab":"Bab 8","question":"Apakah nama sistem adat dan pemerintahan yang diamalkan secara unik di Negeri Sembilan?","options":["Adat Perpatih","Adat Temenggung","Adat Beraja","Adat Patih Gajah Mada"],"answer":0},{"bab":"Bab 8","question":"Dalam pelantikan pemimpin adat di Negeri Sembilan, peranan siapakah yang paling utama sebagai \"pemberi kata sepakat\"?","options":["Sultan","Ibu Soko","Buapak","Lembaga"],"answer":1},{"bab":"Bab 8","question":"Ciri utama warisan Adat Perpatih ialah sistem kekeluargaan yang mementingkan jururiziat (keturunan) sebelah","options":["Ayah","Pemerintah","Ibu","Rakyat"],"answer":2},{"bab":"Bab 8","question":"Kedudukan paling tinggi dalam struktur pemerintahan Adat Perpatih di Negeri Sembilan diduduki oleh","options":["Undang","Lembaga","Buapak","Yamtuan Besar (Yang di-Pertuan Besar)"],"answer":3},{"bab":"Bab 8","question":"Siapakah pemimpin adat yang bertanggungjawab menjaga kebajikan dan urusan unit \"Perut\" dalam masyarakat?","options":["Buapak","Lembaga","Undang","Ibu Soko"],"answer":0},{"bab":"Bab 8","question":"\"Lembaga\" merupakan gelaran bagi pemimpin adat yang mengetuai unit masyarakat yang dipanggil","options":["Luak","Suku","Perut","Daerah"],"answer":1},{"bab":"Bab 8","question":"Kawasan Luak atau jajahan di Negeri Sembilan ditadbir dan diketuai oleh","options":["Buapak","Lembaga","Undang","Raja"],"answer":2},{"bab":"Bab 8","question":"Dalam hierarki Adat Perpatih, kumpulan manakah yang memainkan peranan penting dalam memilih Buapak?","options":["Undang","Lembaga","Ibu Soko","Anak Buah"],"answer":3},{"bab":"Bab 8","question":"Apakah tajuk karya persuratan kerajaan Kedah yang memerihalkan kisah perang melawan tentera luar?","options":["Syair Sultan Maulana","Hikayat Merong Mahawangsa","Al-Tarikh Salasilah Negeri Kedah","Hikayat Seri Kelantan"],"answer":0},{"bab":"Bab 8","question":"Karya \"Hikayat Seri Kelantan\" merupakan warisan persuratan yang menceritakan tentang","options":["Teknik penangkapan ikan","Sejarah pengasasan dan salasilah pemerintah Kelantan","Sistem undang-undang pelabuhan","Cara-cara membina rumah tradisional"],"answer":1},{"bab":"Bab 8","question":"Contoh warisan perundangan bagi negeri Kedah yang mengatur urusan kehidupan masyarakat dan pelabuhan ialah","options":["Hukum Kanun Pahang","Undang-Undang 99 Perak","Undang-undang Kedah","Adat Temenggung"],"answer":2},{"bab":"Bab 8","question":"Antara berikut, manakah merupakan alat kebesaran diraja yang melambangkan kedaulatan Sultan dalam majlis pertabalan?","options":["Tombak lima","Pedang emas","Keris panjang","Nobat"],"answer":3},{"bab":"Bab 8","question":"Apakah kegiatan ekonomi tradisional yang menjadi sumber kekayaan utama bagi penduduk di lembah sungai negeri Kedah dan Kelantan?","options":["Pertanian (sawah padi) dan perdagangan","Pembuatan kain sutera","Perlombongan bijih timah secara besar-besaran","Penanaman lada hitam untuk eksport ke Eropah"],"answer":0},{"bab":"Bab 8","question":"Kerajaan Perlis pada peringkat awal pengasasannya merupakan sebahagian daripada wilayah","options":["Siam","Kedah","Kelantan","Terengganu"],"answer":1},{"bab":"Bab 8","question":"Kegemilangan kerajaan Kelantan mula terserlah apabila Long Yunus berjaya","options":["Mengalahkan tentera Portugis di laut","Membina sistem pengairan baray","Menyatukan wilayah-wilayah kecil yang berbalah","Mengasaskan pelabuhan Pangkalan Bujang"],"answer":2},{"bab":"Bab 8","question":"Prinsip manakah yang menjadi teras dalam sistem pemerintahan Adat Perpatih untuk memastikan kestabilan?","options":["Kekerasan dalam hukuman","Pengasingan kasta yang ketat","Pemusatan kuasa mutlak pada raja","Permuafakatan dan demokrasi akar umbi"],"answer":3},{"bab":"Bab 8","question":"Walaupun negeri-negeri ini pernah menjalin hubungan dengan Siam, mereka tetap memelihara warisan","options":["Sistem pemerintahan beraja Melayu","Bahasa Sanskrit sebagai bahasa rasmi","Agama Buddha sebagai pegangan utama","Sistem pentadbiran tentera"],"answer":0},{"bab":"Bab 8","question":"Iktibar utama yang boleh diambil daripada sejarah pengasasan kerajaan-kerajaan ini ialah","options":["Kita perlu menjajah negara lain untuk maju","Kebijaksanaan pemimpin dalam menjamin kedaulatan melalui diplomasi","Rakyat harus sentiasa berpindah dari satu tempat ke tempat lain","Kepentingan menutup pintu perdagangan kepada orang luar"],"answer":1},{"bab":"Bab 9","question":"Apakah gelaran bagi pemerintah bagi negeri Kedah dan Kelantan yang melambangkan kedaulatan?","options":["Sultan","Raja","Yamtuan Besar","Undang"],"answer":0},{"bab":"Bab 9","question":"Negeri manakah yang menggunakan gelaran \"Raja\" bagi pemerintah tertingginya?","options":["Kedah","Perlis","Kelantan","Negeri Sembilan"],"answer":1},{"bab":"Bab 9","question":"Pemerintah tertinggi di Negeri Sembilan dikenali dengan gelaran","options":["Sultan","Raja","Yang di-Pertuan Besar (Yamtuan Besar)","Undang"],"answer":2},{"bab":"Bab 9","question":"Dalam sistem Adat Perpatih di Negeri Sembilan, siapakah yang bertanggungjawab memilih Yamtuan Besar?","options":["Buapak","Lembaga","Ibu Soko","Undang"],"answer":3},{"bab":"Bab 9","question":"Apakah kepentingan alat kebesaran \"Nobat\" dalam majlis pertabalan Sultan di negeri-negeri Melayu?","options":["Melambangkan kedaulatan dan kebesaran diraja","Sebagai hiburan utama rakyat jelata","Menunjukkan kekayaan hasil bumi negeri","Sebagai hadiah daripada pedagang asing"],"answer":0},{"bab":"Bab 9","question":"Dalam hierarki Adat Perpatih, pemimpin yang menjaga kebajikan unit terkecil (Perut) ialah","options":["Undang","Buapak","Lembaga","Anak Buah"],"answer":1},{"bab":"Bab 9","question":"\"Lembaga\" merupakan pemimpin adat yang mengetuai unit masyarakat yang dikenali sebagai","options":["Perut","Luak","Suku","Negeri"],"answer":2},{"bab":"Bab 9","question":"Unit pentadbiran terbesar dalam susunan masyarakat Adat Perpatih dikenali sebagai \"Luak\". Siapakah ketuanya?","options":["Buapak","Lembaga","Ibu Soko","Undang"],"answer":3},{"bab":"Bab 9","question":"Apakah nama pemberian yang dihantar oleh Kedah, Kelantan, dan Perlis kepada Siam sebagai tanda persahabatan?","options":["Bunga Emas","Ufti Beras","Cukai Tanah","Bekalan Senjata"],"answer":0},{"bab":"Bab 9","question":"Mengapakah penghantaran Bunga Emas kepada kerajaan Siam dianggap penting oleh pemerintah dahulu?","options":["Untuk membayar hutang peperangan","Sebagai tanda persahabatan dan menjamin keamanan","Menunjukkan ketaatan sebagai wilayah jajahan tetap","Syarat utama untuk menjalankan perdagangan"],"answer":1},{"bab":"Bab 9","question":"Warisan perundangan yang mengatur urusan kehidupan masyarakat dan pelabuhan di negeri Kedah ialah","options":["Hukum Kanun Pahang","Undang-Undang 99 Perak","Undang-undang Kedah","Adat Temenggung"],"answer":2},{"bab":"Bab 9","question":"Kelantan telah menggubal undang-undang untuk memastikan kelangsungan sistem pemerintahan. Antaranya ialah","options":["Itqan al-Muluk","Undang-undang Laut","Adat Perpatih","Undang-Undang Tubuh Kerajaan Kelantan"],"answer":3},{"bab":"Bab 9","question":"Karya persuratan *Al-Tarikh Salasilah Negeri Kedah* sangat bernilai kerana ia menceritakan tentang","options":["Sejarah pengasasan dan salasilah pemerintah Kedah","Taktik peperangan tentera Kedah melawan Siam","Peraturan jual beli di pelabuhan Pangkalan Bujang","Doa-doa dan amalan agama Buddha purba"],"answer":0},{"bab":"Bab 9","question":"Apakah tema utama dalam karya persuratan *Syair Sultan Maulana*?","options":["Asal-usul kejadian alam","Kisah perjuangan dan perang tentera Kedah","Undang-undang perkahwinan diraja","Teknik-teknik pembinaan rumah tradisional"],"answer":1},{"bab":"Bab 9","question":"Karya \"Hikayat Seri Kelantan\" merupakan warisan penting yang mengandungi maklumat tentang","options":["Ilmu pertukangan dan persenjataan","Peraturan hutan dan sungai","Sejarah pengasasan kerajaan Kelantan","Petua ubat-ubatan tradisional masyarakat"],"answer":2},{"bab":"Bab 9","question":"Persuratan Kelantan yang ditulis oleh Sa’ad Shukri bin Haji Muda pada tahun 1971 bertajuk","options":["Syair Sultan Maulana","Hikayat Seri Kelantan","Al-Tarikh Salasilah","Detik2 Sejarah Kelantan"],"answer":3},{"bab":"Bab 9","question":"Seni persembahan manakah yang menggabungkan unsur drama, nyanyian dan tarian yang masyhur di Kelantan?","options":["Mak Yong","Wayang Kulit","Awang Batil","Gasing"],"answer":0},{"bab":"Bab 9","question":"Masyarakat Kelantan dan Kedah sangat mahir dalam seni bayangan yang dikenali sebagai","options":["Mak Yong","Wayang Kulit","Menora","Silat"],"answer":1},{"bab":"Bab 9","question":"Nobat merupakan kumpulan muzik diraja yang menggunakan instrumen utama seperti","options":["Kompang dan Rebana","Piano dan Biola","Serunai dan Gendang","Gong dan Angklung"],"answer":2},{"bab":"Bab 9","question":"Antara berikut, yang manakah merupakan kraf tangan warisan Kelantan dan Terengganu yang terkenal hingga kini?","options":["Labu Sayong","Patung Kenyalang","Tikar mengkuang","Kain Songket"],"answer":3},{"bab":"Bab 9","question":"Seni bina rumah tradisional Melayu di Kedah dan Perlis mempunyai keunikan tersendiri, iaitu","options":["Berasaskan kayu, berbumbung panjang dan mempunyai ruang anjung","Menggunakan batu bata sepenuhnya seperti candi","Mempunyai sistem baray untuk bekalan air","Dibina tanpa tiang di atas tanah rata"],"answer":0},{"bab":"Bab 9","question":"Keunikan Istana Seri Menanti di Negeri Sembilan dibuktikan melalui pembinaannya yang","options":["Menggunakan paku besi dari Eropah","Dibina tanpa menggunakan sebarang paku","Mempunyai lima menara emas yang tinggi","Terletak di tengah-tengah tasik buatan"],"answer":1},{"bab":"Bab 9","question":"Prinsip utama dalam Adat Perpatih yang mementingkan permuafakatan adalah bertujuan untuk","options":["Memastikan hukuman berat dapat dijalankan","Memusatkan kuasa sepenuhnya kepada Yamtuan Besar","Menjamin kestabilan politik dan keharmonian masyarakat","Memudahkan penguasaan wilayah luar"],"answer":2},{"bab":"Bab 9","question":"Nilai manakah yang paling utama ditunjukkan oleh rakyat terhadap institusi beraja di Kedah, Kelantan dan Perlis?","options":["Persaingan mencari kekayaan","Sifat mementingkan kasta sosial","Keinginan untuk berubah kepada sistem republik","Kesetiaan dan ketaatan yang tidak berbelah bahagi"],"answer":3},{"bab":"Bab 9","question":"Mengapakah warisan tradisi seperti adat istiadat perlu dipertahankan oleh generasi masa kini?","options":["Untuk mengekalkan identiti bangsa dan jati diri negara","Supaya kita boleh menjajah negara lain semula","Kerana ia adalah syarat wajib untuk lulus peperiksaan","Untuk mendapatkan bantuan kewangan daripada badan antarabangsa"],"answer":0},{"bab":"Bab 9","question":"Sistem penggantian takhta di Kedah dan Perlis dilakukan melalui jururiziat (keturunan)","options":["Sebelah ibu","Sebelah bapa (Lelaki)","Pemilihan oleh rakyat secara undian","Lantikan secara bergilir mengikut daerah"],"answer":1},{"bab":"Bab 9","question":"Alat kebesaran manakah yang diserahkan kepada Sultan dalam majlis pertabalan sebagai simbol kuasa?","options":["Gendang Nobat","Bunga Emas","Keris Panjang Diraja","Patung Burung Kenyalang"],"answer":2},{"bab":"Bab 9","question":"\"Hidup dikandung adat, mati dikandung tanah.\" Perbilangan ini mencerminkan ketaatan masyarakat Negeri Sembilan terhadap","options":["Adat Temenggung","Undang-undang Laut","Sistem Kasta","Adat Perpatih"],"answer":3},{"bab":"Bab 9","question":"Kebijaksanaan pemimpin Kedah menjalinkan hubungan dengan Siam pada abad ke-19 membuktikan nilai","options":["Keutamaan diplomasi untuk mengekalkan kedaulatan","Keberanian dalam melancarkan perang terbuka","Sikap mementingkan kekayaan peribadi raja","Keinginan untuk menguasai perdagangan dunia"],"answer":0},{"bab":"Bab 9","question":"Bagaimanakah kita dapat menghargai warisan seni bina lama seperti istana kayu?","options":["Dengan meruntuhkannya untuk membina bangunan moden","Memelihara dan menjadikannya sebagai muzium atau warisan sejarah","Menjual bahan-bahan kayu tersebut kepada pengumpul barangan antik","Mengabaikannya supaya ia rosak secara semula jadi mengikut peredaran zaman"],"answer":1},{"bab":"Bab 10","question":"Di manakah lokasi penemuan bukti arkeologi terawal menunjukkan kewujudan manusia di Sarawak sejak 40,000 tahun dahulu?","options":["Bukit Tengkorak","Gua Niah","Santubong","Lembah Danum"],"answer":1},{"bab":"Bab 10","question":"Kerajaan manakah yang pernah mempunyai pengaruh ke atas Sarawak pada abad kesembilan dengan penemuan tinggalan di Santubong?","options":["Srivijaya","Funan","Angkor","Kedah Tua"],"answer":0},{"bab":"Bab 10","question":"Lokasi \"Bukit Tengkorak\" yang masyhur dengan aktiviti pembuatan tembikar pada zaman prasejarah terletak di","options":["Kuching, Sarawak","Belait, Brunei","Semporna, Sabah","Kudat, Sabah"],"answer":2},{"bab":"Bab 10","question":"Mengapakah pelabuhan Santubong dianggap penting kepada Sarawak pada zaman dahulu?","options":["Sebagai pusat pengajian agama Hindu","Menjadi pusat pentadbiran Majapahit","Pusat latihan tentera laut China","Pusat perdagangan dan pembekal hasil hutan"],"answer":3},{"bab":"Bab 10","question":"Kerajaan Majapahit dikatakan pernah mempunyai pengaruh di wilayah Sabah. Apakah bukti yang dikaitkan dengan penyataan ini?","options":["Penemuan baray di kawasan pedalaman","Nama \"Majapahit\" yang diberikan kepada sebuah lokasi di Sabah","Pembinaan candi Borobudur di Kinabalu","Penggunaan tulisan Kawi oleh penduduk tempatan"],"answer":1},{"bab":"Bab 10","question":"Apakah hasil hutan utama dari Sarawak dan Sabah yang sangat dicari oleh pedagang luar seperti dari China dan India?","options":["Kapur barus dan sarang burung","Kain sutera halus","Barangan tembikar","Senjata api moden"],"answer":0},{"bab":"Bab 10","question":"Siapakah tokoh yang dikenali sebagai \"Ketua Bebas\" di kawasan Marudu, Sabah yang mencabar kuasa asing?","options":["Datu Patinggi","Datu Kurunding","Syarif Osman","Raja Melewar"],"answer":2},{"bab":"Bab 10","question":"Dalam sistem pemerintahan kesukuan di Sarawak, pemimpin bagi kaum Iban dikenali sebagai","options":["Orang Tua","Babalian","Datu Patinggi","Tuai Rumah"],"answer":3},{"bab":"Bab 10","question":"\"Sistem Kedatuan\" merupakan corak pentadbiran yang diamalkan oleh masyarakat di Sarawak sebelum kedatangan keluarga Brooke. Siapakah pemimpin tertingginya?","options":["Datu Patinggi, Datu Bandar dan Datu Imaum","Sultan Brunei","Sapta Prabu","Ketua Suku"],"answer":0},{"bab":"Bab 10","question":"Dalam masyarakat Sabah, gelaran bagi pemimpin yang mengetuai sesebuah kampung ialah","options":["Buapak","Orang Tua","Laksamana","Datu Kurunding"],"answer":1},{"bab":"Bab 10","question":"Tokoh \"Bobohizan\" atau \"Babalian\" memainkan peranan penting dalam masyarakat Sabah sebagai","options":["Ketua tentera perang","Pemungut cukai pelabuhan","Pemimpin upacara keagamaan dan adat","Penasihat Sultan Brunei"],"answer":2},{"bab":"Bab 10","question":"Sebahagian besar kawasan pesisir pantai barat Sarawak berada di bawah pengaruh kuasa luar pada abad ke-16, iaitu","options":["Kesultanan Sulu","Kerajaan Majapahit","Kesultanan Melayu Melaka","Kesultanan Brunei"],"answer":3},{"bab":"Bab 10","question":"Wilayah timur Sabah pula pernah diletakkan di bawah pengaruh kerajaan manakah pada abad ke-18?","options":["Kesultanan Sulu","Kesultanan Johor Riau","Kerajaan Kedah","Kesultanan Perak"],"answer":0},{"bab":"Bab 10","question":"Masyarakat Iban dan Murut di kawasan pedalaman Sarawak dan Sabah menjalankan aktiviti ekonomi utama, iaitu","options":["Perlombongan emas","Menanam padi bukit dan memburu","Menangkap ikan paus","Membuat kain sutera"],"answer":1},{"bab":"Bab 10","question":"Apakah hasil alam yang diperoleh oleh masyarakat di Gua Karst, Sarawak dan Sabah yang mempunyai nilai eksport tinggi?","options":["Bijih timah","Kapur barus","Sarang burung layang-layang","Mutiara"],"answer":2},{"bab":"Bab 10","question":"Masyarakat Bajau di Sabah terkenal dengan kemahiran mendapatkan hasil laut seperti","options":["Damar dan rotan","Kayu cendana","Bijih besi","Gamat dan mutiara"],"answer":3},{"bab":"Bab 10","question":"\"Tamu\" merupakan satu sistem unik dalam aktiviti ekonomi di Sabah. Apakah maksud \"Tamu\"?","options":["Pasar mingguan yang menjadi pusat pertukaran barangan","Gudang penyimpanan hasil laut","Upacara penyembahan roh padi","Gelaran untuk pedagang asing"],"answer":0},{"bab":"Bab 10","question":"Kaum Melanau di Sarawak sangat mahir dalam menghasilkan barangan makanan tradisional yang dikenali sebagai","options":["Ketupat","Sago atau sagu","Cuka kelapa","Lemang"],"answer":1},{"bab":"Bab 10","question":"Mengapakah \"Rumah Panjang\" menjadi simbol keunikan seni bina masyarakat Sarawak dan Sabah?","options":["Untuk membolehkan rakyat memilih pemimpin baru","Sebagai gudang untuk menyimpan hasil tanaman secara besar-besaran","Melambangkan perpaduan dan semangat kerjasama antara penduduk","Dibina khas untuk menghalang kemasukan pedagang asing"],"answer":2},{"bab":"Bab 10","question":"Patung Burung Kenyalang yang diukir indah merupakan simbol budaya penting bagi kaum","options":["Bajau","Kadazandusun","Melanau","Iban"],"answer":3},{"bab":"Bab 10","question":"Perayaan \"Pesta Kaamatan\" disambut oleh masyarakat Kadazandusun di Sabah sebagai tanda","options":["Kesyukuran atas hasil tuaian padi","Memperingati hari kelahiran raja","Memulakan aktiviti pelayaran antarabangsa","Menamatkan musim peperangan antara suku"],"answer":0},{"bab":"Bab 10","question":"\"Regatta Lepa\" merupakan perayaan tahunan yang disambut oleh masyarakat di Semporna, Sabah yang melibatkan","options":["Pertandingan memburu binatang","Perarakan bot atau perahu berhias","Upacara pembakaran sarang burung","Tarian tradisional di atas bukit"],"answer":1},{"bab":"Bab 10","question":"Alat muzik tradisional \"Sape\" merupakan warisan unik yang berasal dari kaum","options":["Melayu Sarawak","Bajau Laut","Orang Ulu","Kedayan"],"answer":2},{"bab":"Bab 10","question":"Kain \"Pua Kumbu\" merupakan kraf tangan yang sangat bernilai dan mempunyai motif unik bagi masyarakat","options":["Rungus","Murut","Bisaya","Iban"],"answer":3},{"bab":"Bab 10","question":"Apakah nilai murni yang diamalkan oleh masyarakat Sarawak dan Sabah dalam menerima pengaruh luar dan kepelbagaian agama?","options":["Sifat keterbukaan dan toleransi","Sikap mementingkan diri sendiri","Keinginan untuk menjajah wilayah luar","Penolakan terhadap teknologi baru"],"answer":0},{"bab":"Bab 10","question":"Masyarakat Sarawak dan Sabah sangat menghargai alam sekitar. Manakah antara berikut merupakan bukti perhubungan mereka dengan alam?","options":["Pembinaan bangunan pencakar langit","Menyesuaikan kehidupan harian dengan bentuk muka bumi seperti sungai","Memusnahkan hutan untuk perdagangan emas","Menyekat penggunaan sungai sebagai laluan"],"answer":1},{"bab":"Bab 10","question":"Penemuan artifak berupa loceng gangsa di Sarawak membuktikan hubungan perdagangan dengan kerajaan","options":["Rom","Parsi","China atau India","Mesir Purba"],"answer":2},{"bab":"Bab 10","question":"Kebijaksanaan pemimpin tempatan di Sarawak dan Sabah dalam menguruskan wilayah masing-masing telah berjaya","options":["Menghapuskan semua tradisi lama","Menjadikan kawasan tersebut sebagai pusat perindustrian berat","Menutup pintu perdagangan kepada semua kuasa luar","Mengekalkan keharmonian dan kestabilan masyarakat pelbagai suku"],"answer":3},{"bab":"Bab 10","question":"Jawatan \"Datu Patinggi\" merupakan sebahagian daripada warisan pentadbiran di Sarawak yang membuktikan pengaruh","options":["Sistem beraja dan pembesar Melayu","Sistem Republik Barat","Pemerintahan Tentera Majapahit","Sistem Kasta India"],"answer":0},{"bab":"Bab 10","question":"Upacara \"Magavau\" dalam Pesta Kaamatan di Sabah bertujuan untuk","options":["Memilih ketua kampung yang baharu","Memuja semangat padi (Bambaazon)","Memanggil hujan pada musim kemarau","Merasmikan pembukaan pelabuhan baharu"],"answer":1}];
+
+// Group by bab
+const BAB_MAP = {};
+ALL_QUESTIONS.forEach(q => {
+  if (!BAB_MAP[q.bab]) BAB_MAP[q.bab] = [];
+  BAB_MAP[q.bab].push(q);
+});
+
+const BAB_TITLES = {
+  "Bab 1": "Kerajaan Alam Melayu",
+  "Bab 2": "Sistem Pemerintahan & Ekonomi",
+  "Bab 3": "Sosiobudaya",
+  "Bab 4": "Agama & Kepercayaan",
+  "Bab 5": "Kesultanan Melaka",
+  "Bab 6": "Kesultanan Johor Riau",
+  "Bab 7": "Pahang, Perak, Terengganu & Selangor",
+  "Bab 8": "Kedah, Kelantan, N9 & Perlis",
+  "Bab 9": "Warisan Kedah, Kelantan, N9 & Perlis",
+  "Bab 10": "Sarawak dan Sabah"
+};
+
+// Progress tracking
+const progress = JSON.parse(localStorage.getItem('sjr_progress') || '{}');
+function saveProgress() { localStorage.setItem('sjr_progress', JSON.stringify(progress)); }
+
+// State
+let currentQuestions = [];
+let currentBab = null;
+let qIndex = 0;
+let score = 0;
+let answered = 0;
+let answered_wrong = 0;
+
+// Build home
+function buildHome() {
+  const grid = document.getElementById('bab-grid');
+  grid.innerHTML = '';
+  Object.entries(BAB_MAP).forEach(([bab, qs], i) => {
+    const p = progress[bab] || { correct: 0, done: 0 };
+    const pct = p.done > 0 ? Math.round((p.correct / p.done) * 100) : 0;
+    const div = document.createElement('div');
+    div.className = 'bab-card';
+    div.innerHTML = `
+      <div class="bab-num">${i + 1 < 10 ? '0' + (i+1) : (i+1)}</div>
+      <div class="bab-name">${BAB_TITLES[bab] || bab}</div>
+      <div class="bab-count">${qs.length} soalan${p.done > 0 ? ' · ' + pct + '% betul' : ''}</div>
+      <div class="bab-progress"><div class="bab-progress-fill" style="width:${pct}%"></div></div>
+    `;
+    div.onclick = () => startQuiz(bab);
+    grid.appendChild(div);
+  });
+}
+
+function startQuiz(bab) {
+  currentBab = bab;
+  currentQuestions = bab ? [...BAB_MAP[bab]] : [...ALL_QUESTIONS];
+  // Shuffle
+  for (let i = currentQuestions.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [currentQuestions[i], currentQuestions[j]] = [currentQuestions[j], currentQuestions[i]];
+  }
+  qIndex = 0; score = 0; answered = 0; answered_wrong = 0;
+  show('screen-quiz');
+  renderQuestion();
+}
+
+function retryQuiz() { startQuiz(currentBab); }
+
+function renderQuestion() {
+  const q = currentQuestions[qIndex];
+  const total = currentQuestions.length;
+
+  document.getElementById('q-bab').textContent = q.bab;
+  document.getElementById('q-counter').textContent = `${qIndex + 1} / ${total}`;
+  document.getElementById('q-num').textContent = `Soalan ${qIndex + 1}`;
+  document.getElementById('q-text').textContent = q.question;
+  document.getElementById('q-progress').style.width = `${((qIndex) / total) * 100}%`;
+
+  const opts = document.getElementById('q-options');
+  opts.innerHTML = '';
+  const labels = ['A', 'B', 'C', 'D'];
+  q.options.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'opt-btn';
+    btn.innerHTML = `<span class="opt-label">${labels[i]}</span><span>${opt}</span>`;
+    btn.onclick = () => selectAnswer(i, q.answer);
+    opts.appendChild(btn);
+  });
+
+  const fb = document.getElementById('q-feedback');
+  fb.className = 'feedback';
+  document.getElementById('btn-next').className = 'btn-next';
+
+  // Animate card
+  const card = document.getElementById('q-card');
+  card.style.animation = 'none';
+  void card.offsetWidth;
+  card.style.animation = '';
+  card.classList.remove('animate-in');
+  void card.offsetWidth;
+  card.classList.add('animate-in');
+}
+
+function selectAnswer(chosen, correct) {
+  const btns = document.querySelectorAll('.opt-btn');
+  btns.forEach(b => b.disabled = true);
+  const isCorrect = chosen === correct;
+
+  btns[chosen].classList.add(isCorrect ? 'correct' : 'wrong');
+  if (!isCorrect) btns[correct].classList.add('correct');
+
+  const fb = document.getElementById('q-feedback');
+  const labels = ['A', 'B', 'C', 'D'];
+  if (isCorrect) {
+    score++;
+    fb.className = 'feedback correct show';
+    document.getElementById('fb-icon').textContent = '✓';
+    document.getElementById('fb-text').textContent = 'Betul! Jawapan yang tepat.';
+  } else {
+    answered_wrong++;
+    fb.className = 'feedback wrong show';
+    document.getElementById('fb-icon').textContent = '✗';
+    document.getElementById('fb-text').textContent = `Salah. Jawapan betul ialah ${labels[correct]}.`;
+  }
+  answered++;
+
+  // Update global stats
+  document.getElementById('global-stats').style.display = 'flex';
+  document.getElementById('gs-score').textContent = score;
+  document.getElementById('gs-done').textContent = answered;
+
+  const nextBtn = document.getElementById('btn-next');
+  nextBtn.className = 'btn-next show';
+  nextBtn.textContent = qIndex + 1 < currentQuestions.length ? 'Soalan Seterusnya →' : 'Lihat Keputusan →';
+}
+
+function nextQuestion() {
+  qIndex++;
+  if (qIndex < currentQuestions.length) {
+    renderQuestion();
+  } else {
+    showResult();
+  }
+}
+
+function showResult() {
+  // Save progress for this bab
+  if (currentBab) {
+    progress[currentBab] = { correct: score, done: currentQuestions.length };
+  }
+  saveProgress();
+
+  const total = currentQuestions.length;
+  const pct = Math.round((score / total) * 100);
+  const circumference = 2 * Math.PI * 52;
+
+  document.getElementById('res-pct').textContent = pct + '%';
+  document.getElementById('rb-correct').textContent = score;
+  document.getElementById('rb-wrong').textContent = total - score;
+  document.getElementById('rb-total').textContent = total;
+
+  let title, sub;
+  if (pct >= 90) { title = 'Cemerlang! 🏆'; sub = 'Prestasi luar biasa. Teruskan usaha!'; }
+  else if (pct >= 70) { title = 'Baik sekali! 👍'; sub = 'Hampir sempurna. Ulangkaji soalan yang salah.'; }
+  else if (pct >= 50) { title = 'Tidak mengapa 📚'; sub = 'Perlu lebih banyak latihan. Jangan berputus asa!'; }
+  else { title = 'Perlu usaha lagi 💪'; sub = 'Ulangkaji bab ini sekali lagi ya!'; }
+
+  document.getElementById('res-title').textContent = title;
+  document.getElementById('res-sub').textContent = sub;
+
+  show('screen-result');
+
+  // Animate ring
+  const ring = document.getElementById('ring-fill');
+  ring.style.strokeDashoffset = circumference;
+  requestAnimationFrame(() => {
+    setTimeout(() => {
+      ring.style.strokeDashoffset = circumference - (pct / 100) * circumference;
+    }, 100);
+  });
+}
+
+function goHome() {
+  document.getElementById('global-stats').style.display = 'none';
+  buildHome();
+  show('screen-home');
+}
+
+function show(id) {
+  ['screen-home','screen-quiz','screen-result'].forEach(s => {
+    document.getElementById(s).style.display = s === id ? 'block' : 'none';
+  });
+}
+
+// Init
+buildHome();
+</script>
+</body>
+</html>
